@@ -21,7 +21,8 @@ const TOPICS = {
   "Guarding the Tongue":     {c1:"#0F5257", c2:"#E9C46A", ink:"#062A2D", motifs:["chat","key","scales","quill"]},
   "Progress Over Perfection":{c1:"#9A3412", c2:"#FCD34D", ink:"#431407", motifs:["seedling","road","target","loop"]},
   "Joy Within Limits":       {c1:"#1D4ED8", c2:"#FDBA74", ink:"#172554", motifs:["sun","drum","scales","heart"]},
-  "Enterprise & Value":      {c1:"#065F46", c2:"#FBBF24", ink:"#022C22", motifs:["coins","compass","bridge","seedling"]}
+  "Enterprise & Value":      {c1:"#065F46", c2:"#FBBF24", ink:"#022C22", motifs:["coins","compass","bridge","seedling"]},
+  "Give & Take":             {c1:"#7E22CE", c2:"#FDE68A", ink:"#3B0764", motifs:["heart","loop","bridge","scales"]}
 };
 const W = "#FFFFFF";
 const MOTIFS = {

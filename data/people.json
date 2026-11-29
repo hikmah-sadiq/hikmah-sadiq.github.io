@@ -3689,5 +3689,94 @@
    "Tony Elumelu",
    "Elumelu"
   ]
+ },
+ {
+  "id": "axelrod",
+  "name": "Robert Axelrod",
+  "years": "b. 1943",
+  "place": "University of Michigan, USA",
+  "group": "Modern thinkers",
+  "role": "Political scientist",
+  "bio": "Axelrod organised famous computer tournaments in which strategies played a repeated game of cooperation and betrayal, and showed how cooperation can emerge and survive among self-interested players.",
+  "achievements": [
+   "Showed the strength of 'tit for tat' in repeated cooperation"
+  ],
+  "works": [
+   [
+    "The Evolution of Cooperation",
+    "1984"
+   ]
+  ],
+  "aliases": [
+   "Robert Axelrod",
+   "Axelrod"
+  ]
+ },
+ {
+  "id": "mauss",
+  "name": "Marcel Mauss",
+  "years": "1872–1950",
+  "place": "Paris, France",
+  "group": "Modern thinkers",
+  "role": "Anthropologist and sociologist",
+  "bio": "A French scholar and nephew of Émile Durkheim, Mauss studied gift exchange across many societies and argued that obligations to give, receive and repay hold communities together.",
+  "achievements": [
+   "Founded the modern study of gift exchange"
+  ],
+  "works": [
+   [
+    "The Gift",
+    "1925"
+   ]
+  ],
+  "aliases": [
+   "Marcel Mauss",
+   "Mauss"
+  ]
+ },
+ {
+  "id": "mlk",
+  "name": "Martin Luther King Jr.",
+  "years": "1929–1968",
+  "place": "Atlanta, USA",
+  "group": "Modern thinkers",
+  "role": "Minister and civil rights leader",
+  "bio": "A Baptist minister who led the American civil rights movement through non-violent resistance, King received the Nobel Peace Prize in 1964 and was assassinated in 1968.",
+  "achievements": [
+   "Led the non-violent civil rights movement",
+   "Nobel Peace Prize, 1964"
+  ],
+  "works": [
+   [
+    "Strength to Love",
+    "1963"
+   ]
+  ],
+  "aliases": [
+   "Martin Luther King Jr.",
+   "Martin Luther King"
+  ]
+ },
+ {
+  "id": "hatim",
+  "name": "Hatim al-Ta'i",
+  "years": "d. late 6th century",
+  "place": "Ha'il region, Arabia",
+  "group": "Asian & Arab voices",
+  "role": "Arab chief and poet",
+  "bio": "A chief of the tribe of Tayy before Islam, Hatim became the symbol of generosity in Arab culture. His son 'Adi ibn Hatim later became a Companion of the Prophet.",
+  "achievements": [
+   "Proverbial model of generosity in Arabic"
+  ],
+  "works": [
+   [
+    "Poems",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Hatim al-Ta'i",
+   "Hatim"
+  ]
  }
 ]
