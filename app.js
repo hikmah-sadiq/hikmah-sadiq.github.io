@@ -1,6 +1,6 @@
 /* Hikmah 2.0 */
 "use strict";
-const VERSION="3.5.0";
+const VERSION="3.6.0";
 const SITE="https://hikmah-sadiq.github.io/";
 const ASK_URL="https://claude.ai/artifact/HnMjVLK1wRDvbunz2gB6Qs#ask";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -695,7 +695,7 @@ async function audioBlob(id,onProg){
   const total=+r.headers.get("content-length")||0;let blob;
   if(r.body&&r.body.getReader&&total){const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg&&onProg(got/total)}blob=new Blob(parts,{type:"audio/mpeg"})}
   else blob=new Blob([await r.arrayBuffer()],{type:"audio/mpeg"});
-  try{const c=await caches.open(AUDIO_CACHE);await c.put(audioURL(id),new Response(blob,{headers:{"Content-Type":"audio/mpeg","Content-Length":String(blob.size)}}));OFF.add(id)}catch(e){}
+  try{const c=await caches.open(AUDIO_CACHE);await c.put(audioURL(id),new Response(blob,{headers:{"Content-Type":"audio/mpeg","Content-Length":String(blob.size)}}));OFF.add(id);setAudv(id)}catch(e){}
   return blob;
 }
 function showPlayer(){$("#player").classList.add("on");document.documentElement.style.setProperty("--player","70px")}
@@ -730,6 +730,7 @@ function syncPlayer(){
   if($("#np").classList.contains("on")){if(!seeking&&d)$("#np-seek").value=Math.round(A.currentTime/d*1000);$("#np-cur").textContent=fmt(A.currentTime);$("#np-dur").textContent="-"+fmt(d-A.currentTime);$("#np-sec").textContent=markLabel(m);$("#np-rate").textContent=A.playbackRate+"× speed";$$("#np-chap button").forEach(b=>b.classList.toggle("cur",b.dataset.mark===m))}
   if("mediaSession" in navigator&&d&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:d,playbackRate:A.playbackRate,position:Math.min(A.currentTime,d)})}catch(e){}}
   if(RD.follow&&RD.pid===cur&&$("#reader").classList.contains("on")&&m&&Date.now()-lastShow>800){const idx=CARDS[cur].findIndex(c=>c.mark===m);if(idx>=0&&idx!==RD.i&&!(CARDS[cur][RD.i].mark===m))showCard(idx,idx>RD.i?1:-1)}
+  if(RD.follow&&RD.pid===cur&&$("#reader").classList.contains("on")){const c=CARDS[cur][RD.i],ds=TM[cur]?.deep;if(c&&c.type==="idea"&&c.deep&&ds&&/^idea\d+$/.test(c.mark)){const st=ds[+c.mark.slice(4)],el=[...$("#rd-stage").querySelectorAll(".card:not(.leaving) .deep")].pop();if(el&&st!=null){const on=A.currentTime>=st-.3;if(on&&!el.classList.contains("live")){el.classList.add("live");const sc=el.closest(".cin");if(sc){const y=sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-Math.min(140,innerHeight*.18);sc.scrollTo({top:Math.max(0,y),behavior:"smooth"})}else el.scrollIntoView({block:"center",behavior:"smooth"})}else if(!on)el.classList.remove("live")}}}
   if($("#reader").classList.contains("on"))paintReaderActions();
 }
 function setMeta(){if(!("mediaSession" in navigator)||!cur)return;const p=byId[cur];navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:byline(p),album:"Hikmah · "+p.cat,artwork:[96,192,512].map(s=>({src:`icons/icon-${s}.png`,sizes:`${s}x${s}`,type:"image/png"}))})}
@@ -776,7 +777,18 @@ async function refreshOffline(){
   if($("#dl-count")){$("#dl-count").textContent=`${n} of ${tot} packages`;if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();$("#dl-count").textContent+=` · ${Math.round((e.usage||0)/1048576)} MB used`}catch(e){}}
     $("#dl-bar").style.width=(tot?n/tot*100:0)+"%";if(!dlBusy)$("#dl-all").textContent=n>=tot&&tot?"All saved":"Download"}
 }
-async function saveOne(id){const c=await caches.open(AUDIO_CACHE);if(await c.match(audioURL(id))){OFF.add(id);return}const r=await fetch("audio/"+id+".mp3",{cache:"no-store"});if(!r.ok)throw new Error("fetch");await c.put(audioURL(id),r);OFF.add(id)}
+/* recordings can be re-made (e.g. "Go deeper" added to the narration); drop stale cached copies and refetch ones saved for offline */
+function audv(){try{return JSON.parse(localStorage.getItem("hikmah-audv")||"{}")}catch(e){return {}}}
+function setAudv(id){try{const v=audv();v[id]=TM[id]?.dur||0;localStorage.setItem("hikmah-audv",JSON.stringify(v))}catch(e){}}
+async function refreshStaleAudio(){
+  if(!("caches" in window))return;
+  try{const v=audv(),first=!Object.keys(v).length,c=await caches.open(AUDIO_CACHE),stale=[];
+    for(const id of [...OFF]){if(!TM[id])continue;const bad=first?!!TM[id].deep:v[id]!==TM[id].dur;if(bad){await c.delete(audioURL(id));OFF.delete(id);stale.push(id)}else if(v[id]==null){v[id]=TM[id].dur}}
+    localStorage.setItem("hikmah-audv",JSON.stringify(v));
+    if(stale.length&&navigator.onLine){for(const id of stale){try{await saveOne(id)}catch(e){}}}
+  }catch(e){}
+}
+async function saveOne(id){const c=await caches.open(AUDIO_CACHE);if(await c.match(audioURL(id))){OFF.add(id);return}const r=await fetch("audio/"+id+".mp3",{cache:"no-store"});if(!r.ok)throw new Error("fetch");await c.put(audioURL(id),r);OFF.add(id);setAudv(id)}
 let dlBusy=false;
 async function downloadAll(){
   if(dlBusy)return;if(!navigator.onLine){$("#dl-info").textContent="Connect to the internet to download.";return}
@@ -848,6 +860,7 @@ Promise.all([fetch("data/packages.json").then(r=>r.json()),fetch("data/timings.j
   PK.forEach(x=>{byId[x.id]=x;CARDS[x.id]=buildCards(x);x._hay=[x.title,x.sub,x.author,x.tag,x.cat,x.ref,x.opening,x.verse,x.scholars,x.modern,x.idea,x.mechanics,x.practice,x.faith,x.nigerian,(x.ideas||[]).flat().join(" "),(x.deep||[]).join(" "),x.practices.join(" ")].filter(Boolean).join(" ").toLowerCase()});
   ALLIDEAS=PK.flatMap(x=>CARDS[x.id].filter(c=>c.type==="idea"||c.type==="hadith"));
   await refreshOffline();
+  refreshStaleAudio();
   if(!store.get("onb",false))openOnboarding(0);
   route();
   if(raw.get("_sync",null)===true)syncNow().catch(()=>{});

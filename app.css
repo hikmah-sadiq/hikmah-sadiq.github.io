@@ -491,3 +491,6 @@ body.reader-open .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 74px)}
 .sheet .cta .btn{white-space:nowrap;min-width:0;padding-inline:12px}
 @media (max-width:360px){.sheet .cta .btn{font-size:14px;gap:6px}}
 .card.intro .cin{max-height:calc(100% - 80px - env(safe-area-inset-top))}
+
+.card .deep{transition:background .4s,border-color .4s,box-shadow .4s}
+.card .deep.live{background:rgba(255,224,138,.2);border-color:rgba(255,224,138,.7);box-shadow:0 0 0 3px rgba(255,224,138,.18)}
