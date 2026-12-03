@@ -1,6 +1,6 @@
 /* Hikmah 2.0 */
 "use strict";
-const VERSION="3.6.0";
+const VERSION="3.7.0";
 const SITE="https://hikmah-sadiq.github.io/";
 const ASK_URL="https://claude.ai/artifact/HnMjVLK1wRDvbunz2gB6Qs#ask";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -476,16 +476,21 @@ function renderStashes(){
 function renderStash(id){
   const s=id==="__liked"?{id,name:"Liked ideas",cat:"Family",items:Object.keys(LIKES)}:STASHES.find(x=>x.id===id);
   if(!s){location.hash="stashes";return}
-  const items=s.items.map(cardByKey).filter(Boolean);
+  const items=s.items.map(cardByKey).filter(Boolean),qd=buildQueue(s.items);
+  $("#stash").dataset.sid=id;
   $("#stash").innerHTML=`<div class="topbar"><button class="iconbtn" id="st-back" aria-label="Back">${icon("back",20)}</button><div style="flex:1"></div>${id!=="saved"&&id!=="__liked"?`<button class="pill soft" id="st-del">Delete</button>`:""}</div>
    <h1 style="font-size:26px;font-weight:800;line-height:1.2;margin:10px 0 0;overflow-wrap:anywhere">${esc(s.name)}</h1>
    <p class="muted" style="margin:6px 0 0">${items.length} idea${items.length===1?"":"s"}</p>
+   ${qd.length?`<div class="st-playrow"><button class="btn primary" id="st-play"></button><small id="st-qlbl" data-def="Listen straight through · ${Math.max(1,Math.round(qd.reduce((a,q)=>a+q.end-q.start,0)/60))} min">Listen straight through · ${Math.max(1,Math.round(qd.reduce((a,q)=>a+q.end-q.start,0)/60))} min</small></div>`:""}
    ${items.length?`<button class="claudebar" id="st-claude">${icon("spark",20)}<span><b>Discuss this stash with Claude</b><small>Connect, deepen, critique or apply these ideas</small></span></button>`:""}
-   <div class="saved">${items.map(c=>{const p=byId[c.pid];return `<div class="it"><span class="sw" style="background:${topicOf(p.cat).c1}"></span><button class="main" data-k="${c.key}"><b>${c.type==="verse"?"Qur'an "+c.verses.map(v=>v.s+":"+v.v).join(", "):prov(plainProv(c.h))}</b>${c.body?`<p>${esc(plainProv(c.body))}</p>`:""}<small>${esc(p.title)}</small></button><button class="rm" data-rm="${c.key}" aria-label="Remove">×</button></div>`}).join("")}</div>
+   <div class="saved">${items.map(c=>{const p=byId[c.pid];return `<div class="it"><span class="sw" style="background:${topicOf(p.cat).c1}"></span><button class="main" data-k="${c.key}"><b>${c.type==="verse"?"Qur'an "+c.verses.map(v=>v.s+":"+v.v).join(", "):prov(plainProv(c.h))}</b>${c.body?`<p>${esc(plainProv(c.body))}</p>`:""}<small>${esc(p.title)}</small></button>${qd.some(q=>q.sig===c.pid+"|"+c.mark)?`<button class="pf" data-pf="${c.key}" aria-label="Play from this idea">${icon("play",16)}</button>`:""}<button class="rm" data-rm="${c.key}" aria-label="Remove">×</button></div>`}).join("")}</div>
    ${!items.length?`<div class="empty"><p>No ideas here yet. Save ideas from any card.</p></div>`:""}`;
   bindCommon($("#stash"));
   $("#st-back").onclick=()=>location.hash="stashes";
   $("#st-claude")&&($("#st-claude").onclick=()=>claudeSheet(items.slice(0,25),s.name));
+  $("#st-play")&&($("#st-play").onclick=()=>{if(QUEUE&&QUEUE.id===id){if(loadedId!==cur){playQueue(QUEUE.idx);return}A.paused?A.play().catch(()=>{}):A.pause();return}startQueue(s,s.items)});
+  $$("#stash [data-pf]").forEach(b=>b.onclick=()=>startQueue(s,s.items,b.dataset.pf));
+  paintQueue();
   $$("#stash [data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm;if(id==="__liked"){delete LIKES[k];store.set("likes",LIKES)}else{s.items=s.items.filter(x=>x!==k);saveStashes()}renderStash(id)});
   $("#st-del")&&($("#st-del").onclick=()=>{openSheet(`<h3>Delete “${esc(s.name)}”?</h3><p class="muted">The ideas stay in the library; only this stash is removed.</p><div class="cta"><button class="btn soft" id="dl-no">Keep</button><button class="btn primary" id="dl-yes">Delete</button></div>`);$("#dl-no").onclick=closeSheet;$("#dl-yes").onclick=()=>{STASHES=STASHES.filter(x=>x.id!==id);saveStashes();closeSheet();location.hash="stashes"}});
 }
@@ -699,8 +704,8 @@ async function audioBlob(id,onProg){
   return blob;
 }
 function showPlayer(){$("#player").classList.add("on");document.documentElement.style.setProperty("--player","70px")}
-async function play(id,resume,at){
-  if(!TM[id])return; unlock(); showPlayer(); store.set("last",id);
+async function play(id,resume,at,fromQ){
+  if(!TM[id])return; if(!fromQ&&QUEUE)endQueue(false); unlock(); showPlayer(); store.set("last",id);
   if(loadedId===id){if(at!=null)A.currentTime=at;A.play().catch(()=>{});setMeta();syncPlayer();return}
   const seq=++loadSeq; cur=id; renderChapters(); setMeta(); paintPlayerStatic();
   const pr=store.get("prog",{})[id]||0, start=at!=null?at:(pr<(TM[id]?.dur||1e9)-5?pr:0);
@@ -716,9 +721,23 @@ async function play(id,resume,at){
   setTimeout(()=>{if(cur!==id||!store.get("autonext",true))return;const n=neighbour(1,true);if(n&&!OFF.has(n)&&navigator.onLine)saveOne(n).catch(()=>{})},8000);
 }
 function neighbour(dir,sameCat){const o=PK.filter(p=>TM[p.id]&&(!sameCat||p.cat===byId[cur].cat));const i=o.findIndex(p=>p.id===cur);return o[i+dir]?.id}
+let QUEUE=null;
+function cardTitle(c){return c.type==="verse"?"Qur'an "+c.verses.map(v=>v.s+":"+v.v).join(", "):plainProv(c.h)}
+function buildQueue(keys){const seen=new Set(),out=[];for(const k of keys){const c=cardByKey(k);if(!c||!TM[c.pid])continue;const ms=TM[c.pid].marks||[],m=ms.find(x=>x[0]===c.mark);if(!m)continue;const sig=c.pid+"|"+c.mark;if(seen.has(sig))continue;seen.add(sig);let en=TM[c.pid].dur||1e9;for(const x of ms)if(x[1]>m[1]+.05&&x[1]<en)en=x[1];out.push({pid:c.pid,key:k,sig,start:m[1],end:en,title:cardTitle(c)})}return out}
+function startQueue(s,keys,fromKey){const items=buildQueue(keys);if(!items.length){toast("These ideas have no audio yet");return}QUEUE={id:s.id,name:s.name,items,idx:0};const c=fromKey&&cardByKey(fromKey);playQueue(c?Math.max(0,items.findIndex(q=>q.sig===c.pid+"|"+c.mark)):0)}
+function playQueue(i){if(!QUEUE)return;if(i>=QUEUE.items.length){endQueue(true);return}i=Math.max(0,i);QUEUE.idx=i;const q=QUEUE.items[i];play(q.pid,false,q.start,true);paintQueue()}
+function endQueue(finished){if(!QUEUE)return;const n=QUEUE.items.length,nm=QUEUE.name;QUEUE=null;if(finished){A.pause();toast("End of “"+nm+"” · "+n+" idea"+(n===1?"":"s"))}paintPlayerStatic();renderChapters();setMeta();paintQueue();syncPlayer()}
+function advanceQueue(){if(!QUEUE||loadedId!==cur||A.paused)return;const q=QUEUE.items[QUEUE.idx];if(!q||q.pid!==cur)return;if(A.currentTime<q.end-.22)return;const nx=QUEUE.items[QUEUE.idx+1];
+  if(sleepEnd==="end"){sleepEnd=null;updSleep();A.pause();return}
+  if(nx&&nx.pid===cur){QUEUE.idx++;if(Math.abs(nx.start-q.end)>.4)A.currentTime=nx.start;paintQueue()}else playQueue(QUEUE.idx+1)}
+setInterval(advanceQueue,120);
+function paintQueue(){if(cur)paintPlayerStatic();if(QUEUE){renderChapters();setMeta()}
+  const st=$("#stash");if(st){const cq=QUEUE&&QUEUE.items[QUEUE.idx];$$("#stash .it").forEach(el=>{const k=el.querySelector("[data-k]")?.dataset.k,c=k&&cardByKey(k);el.classList.toggle("playing",!!(cq&&c&&cq.sig===c.pid+"|"+c.mark&&QUEUE.id===st.dataset.sid))});const pb=$("#st-play");if(pb){const mine=QUEUE&&QUEUE.id===st.dataset.sid;pb.innerHTML=mine&&!A.paused?icon("pause",18)+"<span>Pause stash</span>":icon("play",18)+"<span>"+(mine?"Resume stash":"Play stash")+"</span>";const lb=$("#st-qlbl");if(lb)lb.textContent=mine?"Playing "+(QUEUE.idx+1)+" of "+QUEUE.items.length:lb.dataset.def}}}
 function currentMark(){const ms=TM[cur]?.marks||[];let m=null;for(const x of ms)if(A.currentTime>=x[1]-.2)m=x[0];return m}
 function markLabel(m){if(!m)return"";if(/^idea\d+$/.test(m)&&byId[cur]?.kind==="book"){const n=+m.slice(4);return "Idea "+(n+1)+": "+plainProv(byId[cur].ideas[n][0])}return LABEL[m]||m}
-function paintPlayerStatic(){if(!cur)return;const p=byId[cur];$("#pl-art").innerHTML=cover(p.id,p.cat,{ratio:"square",small:true});$("#pl-t b").textContent=p.title;$("#np-bg").innerHTML=cover(p.id+"bg",p.cat,{ratio:"tall"});$("#np-art").innerHTML=cover(p.id,p.cat,{ratio:"square"});$("#np-cat").textContent=p.cat;$("#np-title").textContent=p.title;$("#np-sub").textContent=byline(p)}
+function paintPlayerStatic(){if(!cur)return;const p=byId[cur];$("#pl-art").innerHTML=cover(p.id,p.cat,{ratio:"square",small:true});$("#pl-t b").textContent=p.title;$("#np-bg").innerHTML=cover(p.id+"bg",p.cat,{ratio:"tall"});$("#np-art").innerHTML=cover(p.id,p.cat,{ratio:"square"});$("#np-cat").textContent=p.cat;$("#np-title").textContent=p.title;$("#np-title").classList.toggle("q",!!QUEUE);$("#np").classList.toggle("q",!!QUEUE);$("#np-sub").textContent=byline(p);
+  const q=QUEUE&&QUEUE.items[QUEUE.idx];if(q&&q.pid===cur){$("#pl-t b").textContent=QUEUE.name+" · "+(QUEUE.idx+1)+"/"+QUEUE.items.length+" · "+q.title;$("#np-cat").textContent="Stash · "+QUEUE.name+" · "+(QUEUE.idx+1)+" of "+QUEUE.items.length;$("#np-title").textContent=q.title;$("#np-sub").textContent=p.title}
+  $("#np-prev").setAttribute("aria-label",QUEUE?"Previous idea":"Previous package");$("#np-next").setAttribute("aria-label",QUEUE?"Next idea":"Next package")}
 function syncPlayer(){
   if(!cur)return;
   const playing=loadedId===cur&&!A.paused;
@@ -727,25 +746,28 @@ function syncPlayer(){
   const d=A.duration||TM[cur]?.dur||0,m=currentMark();
   $("#pl-t small").textContent=`${fmt(A.currentTime)} / ${fmt(d)}${sleepEnd?" · ☾":""}`;
   $("#pl-pg").style.width=(d?A.currentTime/d*100:0)+"%";
-  if($("#np").classList.contains("on")){if(!seeking&&d)$("#np-seek").value=Math.round(A.currentTime/d*1000);$("#np-cur").textContent=fmt(A.currentTime);$("#np-dur").textContent="-"+fmt(d-A.currentTime);$("#np-sec").textContent=markLabel(m);$("#np-rate").textContent=A.playbackRate+"× speed";$$("#np-chap button").forEach(b=>b.classList.toggle("cur",b.dataset.mark===m))}
+  if($("#np").classList.contains("on")){if(!seeking&&d)$("#np-seek").value=Math.round(A.currentTime/d*1000);$("#np-cur").textContent=fmt(A.currentTime);$("#np-dur").textContent="-"+fmt(d-A.currentTime);$("#np-sec").textContent=markLabel(m);$("#np-rate").textContent=A.playbackRate+"× speed";if(!QUEUE)$$("#np-chap button").forEach(b=>b.classList.toggle("cur",b.dataset.mark===m))}
   if("mediaSession" in navigator&&d&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:d,playbackRate:A.playbackRate,position:Math.min(A.currentTime,d)})}catch(e){}}
   if(RD.follow&&RD.pid===cur&&$("#reader").classList.contains("on")&&m&&Date.now()-lastShow>800){const idx=CARDS[cur].findIndex(c=>c.mark===m);if(idx>=0&&idx!==RD.i&&!(CARDS[cur][RD.i].mark===m))showCard(idx,idx>RD.i?1:-1)}
   if(RD.follow&&RD.pid===cur&&$("#reader").classList.contains("on")){const c=CARDS[cur][RD.i],ds=TM[cur]?.deep;if(c&&c.type==="idea"&&c.deep&&ds&&/^idea\d+$/.test(c.mark)){const st=ds[+c.mark.slice(4)],el=[...$("#rd-stage").querySelectorAll(".card:not(.leaving) .deep")].pop();if(el&&st!=null){const on=A.currentTime>=st-.3;if(on&&!el.classList.contains("live")){el.classList.add("live");const sc=el.closest(".cin");if(sc){const y=sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-Math.min(140,innerHeight*.18);sc.scrollTo({top:Math.max(0,y),behavior:"smooth"})}else el.scrollIntoView({block:"center",behavior:"smooth"})}else if(!on)el.classList.remove("live")}}}
   if($("#reader").classList.contains("on"))paintReaderActions();
 }
-function setMeta(){if(!("mediaSession" in navigator)||!cur)return;const p=byId[cur];navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:byline(p),album:"Hikmah · "+p.cat,artwork:[96,192,512].map(s=>({src:`icons/icon-${s}.png`,sizes:`${s}x${s}`,type:"image/png"}))})}
+function setMeta(){if(!("mediaSession" in navigator)||!cur)return;const p=byId[cur];const q=QUEUE&&QUEUE.items[QUEUE.idx];navigator.mediaSession.metadata=new MediaMetadata({title:q?q.title:p.title,artist:q?p.title:byline(p),album:q?"Hikmah · "+QUEUE.name:"Hikmah · "+p.cat,artwork:[96,192,512].map(s=>({src:`icons/icon-${s}.png`,sizes:`${s}x${s}`,type:"image/png"}))})}
 if("mediaSession" in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h("play",()=>loadedId===cur?A.play():cur&&play(cur,true));h("pause",()=>A.pause());h("seekbackward",()=>{A.currentTime=Math.max(0,A.currentTime-15)});h("seekforward",()=>{A.currentTime+=30});
-  h("seekto",d=>{if(d.seekTime!=null)A.currentTime=d.seekTime});h("previoustrack",()=>{if(A.currentTime>5)A.currentTime=0;else{const n=neighbour(-1);n&&play(n,false,0)}});h("nexttrack",()=>{const n=neighbour(1);n&&play(n,false,0)})}
+  h("seekto",d=>{if(d.seekTime!=null)A.currentTime=d.seekTime});h("previoustrack",goPrev);h("nexttrack",goNext)}
+function goNext(){if(QUEUE){playQueue(QUEUE.idx+1);return}const n=neighbour(1);n&&play(n,false,0)}
+function goPrev(){if(QUEUE){const q=QUEUE.items[QUEUE.idx];if(q&&q.pid===cur&&loadedId===cur&&A.currentTime-q.start>5)A.currentTime=q.start;else playQueue(Math.max(0,QUEUE.idx-1));return}if(A.currentTime>5)A.currentTime=0;else{const n=neighbour(-1);n&&play(n,false,0)}}
 let lastSave=0,lastT=null,pendL=0;
 function flushListen(){if(pendL<=0)return;store.set("listened",store.get("listened",0)+pendL);const ld=store.get("ldays",{}),k=today();ld[k]=(ld[k]||0)+pendL;store.set("ldays",ld);pendL=0}
-A.addEventListener("timeupdate",()=>{if(loadedId!==cur)return;syncPlayer();checkSleep();
+A.addEventListener("timeupdate",()=>{if(loadedId!==cur)return;advanceQueue();syncPlayer();checkSleep();
   if(!A.paused){const now=A.currentTime;if(lastT!=null&&now>lastT&&now-lastT<3){pendL+=now-lastT}lastT=now}
   if(Date.now()-lastSave>4000){lastSave=Date.now();const g=store.get("prog",{});g[cur]=A.currentTime;store.set("prog",g);flushListen()}});
 A.addEventListener("play",()=>{lastT=A.currentTime;syncPlayer()});
 ["pause","ratechange","loadedmetadata"].forEach(ev=>A.addEventListener(ev,syncPlayer));
+["play","pause"].forEach(ev=>A.addEventListener(ev,()=>{if(QUEUE||$("#st-play"))paintQueue()}));
 A.addEventListener("pause",()=>{lastT=null;flushListen();if(cur&&loadedId===cur){const g=store.get("prog",{});g[cur]=A.currentTime;store.set("prog",g)}});
-A.addEventListener("ended",()=>{if(loadedId!==cur)return;const d=store.get("done",{});d[cur]=1;store.set("done",d);const g=store.get("prog",{});g[cur]=0;store.set("prog",g);
+A.addEventListener("ended",()=>{if(loadedId!==cur)return;if(QUEUE){if(sleepEnd==="end"){sleepEnd=null;updSleep();syncPlayer();return}playQueue(QUEUE.idx+1);return}const d=store.get("done",{});d[cur]=1;store.set("done",d);const g=store.get("prog",{});g[cur]=0;store.set("prog",g);
   if(sleepEnd==="end"){sleepEnd=null;updSleep();syncPlayer();return}
   const n=store.get("autonext",true)?neighbour(1,true):null;n?play(n,false,0):syncPlayer()});
 A.addEventListener("error",()=>{if(!cur||!loadedId||A.src===SILENT)return;loadedId=null;$("#pl-t small").textContent="Audio could not play. Tap play to try again."});
@@ -753,8 +775,8 @@ $("#pl-play").onclick=$("#np-play").onclick=()=>{if(!cur)return;if(loadedId!==cu
 $("#pl-b15").innerHTML=icon("b15",22);$("#np-b15").innerHTML=icon("b15",30);$("#np-f30").innerHTML=icon("f30",30);$("#np-prev").innerHTML=icon("prev",24);$("#np-next").innerHTML=icon("next",24);
 $("#pl-b15").onclick=$("#np-b15").onclick=()=>{A.currentTime=Math.max(0,A.currentTime-15)};
 $("#np-f30").onclick=()=>{A.currentTime=Math.min((A.duration||1e9)-1,A.currentTime+30)};
-$("#np-next").onclick=()=>{const n=neighbour(1);n&&play(n,false,0)};
-$("#np-prev").onclick=()=>{if(A.currentTime>5)A.currentTime=0;else{const n=neighbour(-1);n&&play(n,false,0)}};
+$("#np-next").onclick=goNext;
+$("#np-prev").onclick=goPrev;
 const RATES=[0.9,1,1.15,1.3,1.5];
 $("#np-rate").onclick=()=>{const r=RATES[(RATES.indexOf(A.playbackRate)+1)%RATES.length]||1;A.playbackRate=r;store.set("rate",r);syncPlayer()};
 $("#np-seek").addEventListener("input",()=>{seeking=true;const d=A.duration||TM[cur]?.dur;$("#np-cur").textContent=fmt($("#np-seek").value/1000*d)});
@@ -763,10 +785,10 @@ function openNP(){if(!cur)return;paintPlayerStatic();renderChapters();$("#np").c
 $("#pl-t").onclick=openNP;$("#pl-t").onkeydown=e=>{if(e.key==="Enter")openNP()};
 $("#np-close").onclick=()=>history.back();
 $("#np-read").onclick=()=>{const m=currentMark();const idx=Math.max(0,CARDS[cur].findIndex(c=>c.mark===m));$("#np").classList.remove("on");RD.follow=true;openReader(cur,idx);RD.follow=true;paintReaderActions()};
-function renderChapters(){if(!cur)return;$("#np-chap").innerHTML=(TM[cur]?.marks||[]).map(m=>`<button data-mark="${m[0]}" data-t="${m[1]}"><span style="opacity:1">${esc(markLabel(m[0])||m[0])}</span><span>${fmt(m[1])}</span></button>`).join("");
+function renderChapters(){if(!cur)return;if(QUEUE){$("#np-chap").innerHTML=`<p class="np-qh">Stash · ${esc(QUEUE.name)}<button id="np-qstop">Stop stash</button></p>`+QUEUE.items.map((q,i)=>`<button data-qi="${i}" class="${i===QUEUE.idx?"cur":""}"><span class="qt">${i+1}. ${esc(q.title)}</span><span>${fmt(q.end-q.start)}</span></button>`).join("");$$("#np-chap [data-qi]").forEach(b=>b.onclick=()=>playQueue(+b.dataset.qi));$("#np-qstop").onclick=()=>endQueue(false);const ch=$("#np-chap"),cb=ch.querySelector(".cur");if(cb)ch.scrollTop+=cb.getBoundingClientRect().top-ch.getBoundingClientRect().top-50;return}$("#np-chap").innerHTML=(TM[cur]?.marks||[]).map(m=>`<button data-mark="${m[0]}" data-t="${m[1]}"><span style="opacity:1">${esc(markLabel(m[0])||m[0])}</span><span>${fmt(m[1])}</span></button>`).join("");
   $$("#np-chap button").forEach(b=>b.onclick=()=>{if(loadedId===cur){A.currentTime=+b.dataset.t;A.play().catch(()=>{})}else play(cur,false,+b.dataset.t)})}
 let sleepEnd=null,sleepMin=null;const SLEEPS=[null,15,30,45,60,"end"];
-function updSleep(){const b=$("#np-sleep");b.classList.toggle("act",!!sleepEnd);b.textContent=!sleepEnd?"Sleep timer: off":sleepEnd==="end"?"Sleep: end of package":"Sleep: "+Math.max(1,Math.ceil((sleepEnd-Date.now())/60000))+" min"}
+function updSleep(){const b=$("#np-sleep");b.classList.toggle("act",!!sleepEnd);b.textContent=!sleepEnd?"Sleep timer: off":sleepEnd==="end"?(QUEUE?"Sleep: end of idea":"Sleep: end of package"):"Sleep: "+Math.max(1,Math.ceil((sleepEnd-Date.now())/60000))+" min"}
 $("#np-sleep").onclick=()=>{const ci=sleepEnd==="end"?5:sleepEnd?SLEEPS.indexOf(sleepMin):0;const nx=SLEEPS[(ci+1)%SLEEPS.length];sleepMin=nx;sleepEnd=nx==="end"?"end":nx?Date.now()+nx*60000:null;updSleep();syncPlayer()};
 function checkSleep(){if(sleepEnd&&sleepEnd!=="end"){if(Date.now()>=sleepEnd){A.pause();sleepEnd=null;sleepMin=null}updSleep()}}
 
