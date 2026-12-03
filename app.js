@@ -1,6 +1,6 @@
 /* Hikmah 2.0 */
 "use strict";
-const VERSION="3.7.0";
+const VERSION="3.8.0";
 const SITE="https://hikmah-sadiq.github.io/";
 const ASK_URL="https://claude.ai/artifact/HnMjVLK1wRDvbunz2gB6Qs#ask";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -250,6 +250,8 @@ function stashSheet(key){
     $("#mk-stash").onclick=()=>{const n=$("#new-stash").value.trim();if(!n)return;const cats=Object.keys(TOPICS);const s={id:"s"+Date.now(),name:n,cat:cats[STASHES.length%cats.length],items:[key]};STASHES.push(s);saveStashes();toast("Saved to "+n);paintReaderActions();render();bind()};
   }
 }
+function hijri(){try{const f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(new Date());return /\d{4}/.test(f)&&!/\b20\d\d\b/.test(f)?f.replace(/\s*AH$/,"")+" AH":""}catch(e){return ""}}
+function helloArt(){const h=new Date().getHours(),d=today();return h>=5&&h<11?cover("hello"+d,"Leading People",{ratio:"wide",tod:"dawn"}):h>=11&&h<16?cover("hello"+d,"African Wisdom",{ratio:"wide",tod:"dawn"}):h>=16&&h<19?cover("hello"+d,"Tafsir",{ratio:"wide",tod:"dusk"}):cover("hello"+d,"Tafsir",{ratio:"wide",tod:"night"})}
 function cardByKey(k){const [pid,i]=k.split(":");return CARDS[pid]?.[+i]}
 
 /* ---------- UI pieces ---------- */
@@ -296,8 +298,8 @@ function renderHome(){
      <span class="streak ${st?"":"cold"}" title="Day streak">${icon("flame",18)} ${st}</span>
      <a class="iconbtn" href="${ASK_URL}" target="_blank" rel="noopener" aria-label="Ask Hikmah">${icon("ask",20)}</a></div>
    <div class="banner" id="install"></div>
-   <div class="hello"><div style="flex:1;position:relative;z-index:1"><h1>${hello}</h1><p>${n>=g?"Goal reached today. Keep going if you like.":n?`${g-n} more idea${g-n>1?"s":""} to reach today's goal.`:`Read ${g} ideas today to keep your streak.`}</p></div>
-     <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" stroke="rgba(255,255,255,.3)" stroke-width="8" fill="none"/><circle cx="38" cy="38" r="32" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><b style="${(n>=g?String(n):n+"/"+g).length>4?"font-size:14px":""}">${n>=g?n:`${n}/${g}`}<small>${n>=g?"today ✓":"today"}</small></b></div></div>
+   <div class="hello"><div class="hbg">${helloArt()}</div><div style="flex:1;position:relative;z-index:1">${hijri()?`<div class="hj">${hijri()}</div>`:""}<h1>${hello}</h1><p>${n>=g?"Goal reached today. Keep going if you like.":n?`${g-n} more idea${g-n>1?"s":""} to reach today's goal.`:`Read ${g} ideas today to keep your streak.`}</p></div>
+     <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76"><defs><linearGradient id="ringau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2A8"/><stop offset=".5" stop-color="#E0B865"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><circle cx="38" cy="38" r="32" stroke="rgba(255,255,255,.22)" stroke-width="6" fill="none"/><circle cx="38" cy="38" r="32" stroke="url(#ringau)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><b style="${(n>=g?String(n):n+"/"+g).length>4?"font-size:14px":""}">${n>=g?n:`${n}/${g}`}<small>${n>=g?"today ✓":"today"}</small></b></div></div>
    ${cont}
    ${iotd?`<button class="iotd" data-k="${iotd.key}"><div class="art">${cover("iotd"+t,byId[iotd.pid].cat,{ratio:"wide"})}<span class="badge">Idea of the day</span></div><div class="txt"><h3>${prov(plainProv(iotd.h))}</h3><p>${esc(plainProv(iotd.body))}</p><div class="from"><span class="dot" style="background:${topicOf(byId[iotd.pid].cat).c1}"></span>${esc(byId[iotd.pid].title)}</div></div></button>`:""}
    <div class="h-sec"><h2>For you today</h2><a href="#you" id="edit-int">Your topics</a></div>
@@ -307,7 +309,7 @@ function renderHome(){
    <div class="h-sec"><h2>New: book summaries</h2><button data-cat="Books">See all</button></div>
    <div class="rail">${books.slice(0,10).map(covHTML).join("")}</div>
    <div class="h-sec"><h2>Topics</h2></div>
-   <div class="topics">${cats.map(c=>{const T=topicOf(c);return `<button class="topic" data-cat="${esc(c)}" style="background:linear-gradient(135deg,${T.c1},${T.c2})">${topicIcon(c,84).replace('<svg','<svg class="bgi"')}<b>${esc(c)}</b><span>${PK.filter(p=>p.cat===c).length} packages</span></button>`}).join("")}</div>
+   <div class="topics">${cats.map(c=>{const T=topicOf(c);return `<button class="topic" data-cat="${esc(c)}" style="background:${T.ink}"><div class="tbg">${cover("topic-"+c,c,{ratio:"wide"})}</div><b>${esc(c)}</b><span>${PK.filter(p=>p.cat===c).length} packages</span></button>`}).join("")}</div>
    <div class="h-sec"><h2>From the Qur'an & the scholars</h2><button data-cat="Tafsir">See all</button></div>
    <div class="rail">${islamic.map(covHTML).join("")}</div>
    <div class="h-sec"><h2>The great thinkers</h2><button data-cat="Thinkers">See all</button></div>
@@ -506,11 +508,11 @@ function renderYou(){
    <div class="h-sec"><h2>Calendar</h2><span class="muted" style="font-weight:700;font-size:13.5px">Tap a day for details</span></div>
    <div id="cal"></div>
    <div class="kpis">
-    <div class="kpi"><span class="ic" style="background:#FF6A3D">${icon("flame",18)}</span><b>${best}</b><small>Best streak</small></div>
-    <div class="kpi"><span class="ic" style="background:#6D4AFF">${icon("spark",18)}</span><b>${totalRead()}</b><small>Ideas read</small></div>
-    <div class="kpi" style="grid-column:1/-1"><span class="ic" style="background:#7C3AED">${icon("book",18)}</span><b>${ALLIDEAS.length-ALLIDEAS.filter(isFresh).length}<span style="font-size:13px;opacity:.6"> / ${ALLIDEAS.length}</span></b><small>Read this round${ROUND>1?` (round ${ROUND})`:""}</small></div>
-    <div class="kpi"><span class="ic" style="background:#16A34A">${icon("check",18)}</span><b>${done}</b><small>Packages finished</small></div>
-    <div class="kpi"><span class="ic" style="background:#0891B2">${icon("head",18)}</span><b>${mins}</b><small>Minutes listened</small></div></div>
+    <div class="kpi"><span class="ic" style="background:#9A3412">${icon("flame",18)}</span><b>${best}</b><small>Best streak</small></div>
+    <div class="kpi"><span class="ic" style="background:#4B2A8A">${icon("spark",18)}</span><b>${totalRead()}</b><small>Ideas read</small></div>
+    <div class="kpi" style="grid-column:1/-1"><span class="ic" style="background:#7A5512">${icon("book",18)}</span><b>${ALLIDEAS.length-ALLIDEAS.filter(isFresh).length}<span style="font-size:13px;opacity:.6"> / ${ALLIDEAS.length}</span></b><small>Read this round${ROUND>1?` (round ${ROUND})`:""}</small></div>
+    <div class="kpi"><span class="ic" style="background:#1F6B4A">${icon("check",18)}</span><b>${done}</b><small>Packages finished</small></div>
+    <div class="kpi"><span class="ic" style="background:#0E5A70">${icon("head",18)}</span><b>${mins}</b><small>Minutes listened</small></div></div>
    <div class="h-sec"><h2>Badges</h2></div>
    <div class="badges">${BADGES.map(([id,name,,col])=>`<div class="badge ${got[id]?"got":""}"><i style="${got[id]?`background:${col}`:""}">${id.startsWith("s")?icon("flame",24):icon("trophy",24)}</i>${esc(name)}</div>`).join("")}</div>
    <div class="h-sec"><h2>Settings</h2></div>
@@ -623,7 +625,7 @@ function openReader(pid,i=0){
 }
 function closeReader(){$("#reader").classList.remove("on");document.body.classList.remove("reader-open");route(true)}
 function cardHTML(c){
-  const p=byId[c.pid], bg=`<div class="cbg">${cover(c.type==="intro"?p.id:c.key,p.cat,{ratio:"tall",small:c.type!=="intro"})}</div>`;
+  const p=byId[c.pid], fit=innerWidth/innerHeight<.78?"top":null, bg=`<div class="cbg" style="background:${coverDeep(p.cat)}">${cover(c.type==="intro"?p.id:c.key,p.cat,{ratio:"tall",small:c.type!=="intro",fit})}</div>`;
   if(c.type==="intro") return `<div class="card intro">${bg}<div class="cin"><div class="eb">${esc(p.cat)} · ${ideaCount(p)} ideas</div><h2>${esc(p.title)}</h2><div class="by">${esc(c.by)}</div><p>${esc(c.body)}</p>${pkgPeople(p).length?`<div class="pchips dark">${personChips(pkgPeople(p).slice(0,6))}</div>`:""}<p style="font-size:14px;opacity:.85;font-weight:700">Swipe or tap the right side to begin →</p></div></div>`;
   if(c.type==="verse") return `<div class="card vcard">${bg}<div class="cin"><div class="eb">${esc(c.eb)}</div>${c.verses.map(v=>`<p class="arq" lang="ar">${esc(v.ar)} ﴿${v.v.toLocaleString("ar-EG")}﴾</p><p style="margin-top:4px">${esc(v.en)}</p><div class="vref">Qur'an ${v.s}:${v.v}</div>`).join("")}</div></div>`;
   if(c.type==="hadith") return `<div class="card">${bg}<div class="cin"><div class="eb">${esc(c.eb)}</div><h2>${esc(c.h)}</h2><div class="cite">${esc(c.cite)}</div></div></div>`;
@@ -735,7 +737,7 @@ function paintQueue(){if(cur)paintPlayerStatic();if(QUEUE){renderChapters();setM
   const st=$("#stash");if(st){const cq=QUEUE&&QUEUE.items[QUEUE.idx];$$("#stash .it").forEach(el=>{const k=el.querySelector("[data-k]")?.dataset.k,c=k&&cardByKey(k);el.classList.toggle("playing",!!(cq&&c&&cq.sig===c.pid+"|"+c.mark&&QUEUE.id===st.dataset.sid))});const pb=$("#st-play");if(pb){const mine=QUEUE&&QUEUE.id===st.dataset.sid;pb.innerHTML=mine&&!A.paused?icon("pause",18)+"<span>Pause stash</span>":icon("play",18)+"<span>"+(mine?"Resume stash":"Play stash")+"</span>";const lb=$("#st-qlbl");if(lb)lb.textContent=mine?"Playing "+(QUEUE.idx+1)+" of "+QUEUE.items.length:lb.dataset.def}}}
 function currentMark(){const ms=TM[cur]?.marks||[];let m=null;for(const x of ms)if(A.currentTime>=x[1]-.2)m=x[0];return m}
 function markLabel(m){if(!m)return"";if(/^idea\d+$/.test(m)&&byId[cur]?.kind==="book"){const n=+m.slice(4);return "Idea "+(n+1)+": "+plainProv(byId[cur].ideas[n][0])}return LABEL[m]||m}
-function paintPlayerStatic(){if(!cur)return;const p=byId[cur];$("#pl-art").innerHTML=cover(p.id,p.cat,{ratio:"square",small:true});$("#pl-t b").textContent=p.title;$("#np-bg").innerHTML=cover(p.id+"bg",p.cat,{ratio:"tall"});$("#np-art").innerHTML=cover(p.id,p.cat,{ratio:"square"});$("#np-cat").textContent=p.cat;$("#np-title").textContent=p.title;$("#np-title").classList.toggle("q",!!QUEUE);$("#np").classList.toggle("q",!!QUEUE);$("#np-sub").textContent=byline(p);
+function paintPlayerStatic(){if(!cur)return;const p=byId[cur];$("#pl-art").innerHTML=cover(p.id,p.cat,{ratio:"square",small:true});$("#pl-t b").textContent=p.title;$("#np-bg").innerHTML=cover(p.id+"bg",p.cat,{ratio:"tall",fit:innerWidth/innerHeight<.78?"top":null});$("#np-bg").style.background=coverDeep(p.cat);$("#np-art").innerHTML=cover(p.id,p.cat,{ratio:"square"});$("#np-cat").textContent=p.cat;$("#np-title").textContent=p.title;$("#np-title").classList.toggle("q",!!QUEUE);$("#np").classList.toggle("q",!!QUEUE);$("#np-sub").textContent=byline(p);
   const q=QUEUE&&QUEUE.items[QUEUE.idx];if(q&&q.pid===cur){$("#pl-t b").textContent=QUEUE.name+" · "+(QUEUE.idx+1)+"/"+QUEUE.items.length+" · "+q.title;$("#np-cat").textContent="Stash · "+QUEUE.name+" · "+(QUEUE.idx+1)+" of "+QUEUE.items.length;$("#np-title").textContent=q.title;$("#np-sub").textContent=p.title}
   $("#np-prev").setAttribute("aria-label",QUEUE?"Previous idea":"Previous package");$("#np-next").setAttribute("aria-label",QUEUE?"Next idea":"Next package")}
 function syncPlayer(){
