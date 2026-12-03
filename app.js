@@ -1,6 +1,6 @@
 /* Hikmah 2.0 */
 "use strict";
-const VERSION="3.8.0";
+const VERSION="3.8.1";
 const SITE="https://hikmah-sadiq.github.io/";
 const ASK_URL="https://claude.ai/artifact/HnMjVLK1wRDvbunz2gB6Qs#ask";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -878,19 +878,28 @@ addEventListener("popstate",()=>{if($("#onb").classList.contains("on")&&onbBack&
 
 /* ---------- BOOT ---------- */
 applyFs();
+let BOOTED=false;
+function bootMsg(html){$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-home"));$("#t-home").setAttribute("aria-current","page");$("#home").innerHTML=html}
+function bootFail(e){if(BOOTED)return;console.error(e);bootMsg(`<div class="boot"><img src="icons/icon-192.png" alt=""><h2>Hikmah could not open</h2><p>Check your connection, then tap Try again.</p><button class="btn primary" onclick="location.reload()">Try again</button><small>${esc(String(e&&e.message||e)).slice(0,160)}</small></div>`)}
+bootMsg(`<div class="boot"><img src="icons/icon-192.png" alt=""><h2>Opening your library</h2><span class="spin"></span></div>`);
+setTimeout(()=>{if(!BOOTED)bootMsg(`<div class="boot"><img src="icons/icon-192.png" alt=""><h2>Still opening…</h2><p>The connection is slow. You can wait, or try again.</p><button class="btn primary" onclick="location.reload()">Try again</button><span class="spin"></span></div>`)},12000);
+addEventListener("error",e=>{if(!BOOTED)bootFail(e.error||e.message)});
+addEventListener("unhandledrejection",e=>{if(!BOOTED)bootFail(e.reason)});
+const withTimeout=(pr,ms,fb)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(fb),ms))]);
 Promise.all([fetch("data/packages.json").then(r=>r.json()),fetch("data/timings.json").then(r=>r.json()).catch(()=>({})),fetch("data/people.json").then(r=>r.json()).catch(()=>[])]).then(async([p,t,pp])=>{
   buildPeople(pp);
   PK=p.sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));TM=t;
   PK.forEach(x=>{byId[x.id]=x;CARDS[x.id]=buildCards(x);x._hay=[x.title,x.sub,x.author,x.tag,x.cat,x.ref,x.opening,x.verse,x.scholars,x.modern,x.idea,x.mechanics,x.practice,x.faith,x.nigerian,(x.ideas||[]).flat().join(" "),(x.deep||[]).join(" "),x.practices.join(" ")].filter(Boolean).join(" ").toLowerCase()});
   ALLIDEAS=PK.flatMap(x=>CARDS[x.id].filter(c=>c.type==="idea"||c.type==="hadith"));
-  await refreshOffline();
-  refreshStaleAudio();
+  await withTimeout(refreshOffline().catch(()=>{}),3000);
+  try{refreshStaleAudio()}catch(e){}
+  BOOTED=true;
   if(!store.get("onb",false))openOnboarding(0);
   route();
   if(raw.get("_sync",null)===true)syncNow().catch(()=>{});
   const last=store.get("last",null);
   if(last&&byId[last]&&TM[last]){cur=last;showPlayer();paintPlayerStatic();syncPlayer();$("#pl-t small").textContent=`Paused at ${fmt(store.get("prog",{})[last]||0)} · tap ▶`}
   checkBadges();
-}).catch(e=>{$("#home").innerHTML='<p class="empty">The library could not load. Check your connection, then reopen the app.</p>';console.error(e)});
+}).catch(e=>{BOOTED=false;bootFail(e)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator){const reg=()=>navigator.serviceWorker.register("sw.js").catch(()=>{});document.readyState==="complete"?reg():addEventListener("load",reg)}
