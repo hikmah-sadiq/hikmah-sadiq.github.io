@@ -3778,5 +3778,647 @@
    "Hatim al-Ta'i",
    "Hatim"
   ]
+ },
+ {
+  "id": "knight_f",
+  "name": "Frank Knight",
+  "years": "1885–1972",
+  "place": "Chicago, USA",
+  "group": "Modern thinkers",
+  "role": "Economist",
+  "bio": "A founder of the Chicago school of economics, Knight distinguished measurable risk from unmeasurable uncertainty and argued that entrepreneurial profit is the reward for bearing uncertainty.",
+  "achievements": [
+   "Distinguished risk from uncertainty"
+  ],
+  "works": [
+   [
+    "Risk, Uncertainty and Profit",
+    "1921"
+   ]
+  ],
+  "aliases": [
+   "Frank Knight",
+   "Knight"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "bezos",
+  "name": "Jeff Bezos",
+  "years": "b. 1964",
+  "place": "Seattle, USA",
+  "group": "Modern thinkers",
+  "role": "Entrepreneur, founder of Amazon",
+  "bio": "Bezos left a secure finance job in 1994 to start an online bookshop that became Amazon. His annual letters to shareholders describe his approach to long-term thinking and decision-making.",
+  "achievements": [
+   "Founded Amazon in 1994",
+   "Popularised the 'regret minimisation framework' and 'one-way and two-way doors'"
+  ],
+  "works": [
+   [
+    "Letters to Amazon shareholders",
+    "1997–2020"
+   ]
+  ],
+  "aliases": [
+   "Jeff Bezos",
+   "Bezos"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "sarasvathy",
+  "name": "Saras Sarasvathy",
+  "years": "Contemporary",
+  "place": "Charlottesville, USA",
+  "group": "Modern thinkers",
+  "role": "Professor of entrepreneurship",
+  "bio": "An Indian-born scholar at the University of Virginia's Darden School, Sarasvathy studied how expert entrepreneurs think and described their logic as 'effectuation': starting from available means and affordable loss.",
+  "achievements": [
+   "Developed the theory of effectuation"
+  ],
+  "works": [
+   [
+    "Effectuation: Elements of Entrepreneurial Expertise",
+    "2008"
+   ]
+  ],
+  "aliases": [
+   "Saras Sarasvathy",
+   "Sarasvathy"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "conwell",
+  "name": "Russell Conwell",
+  "years": "1843–1925",
+  "place": "Philadelphia, USA",
+  "group": "Modern thinkers",
+  "role": "Minister, lecturer and educator",
+  "bio": "Conwell delivered his lecture 'Acres of Diamonds' more than six thousand times and used its earnings to help found Temple University in Philadelphia.",
+  "achievements": [
+   "Founder and first president of Temple University"
+  ],
+  "works": [
+   [
+    "Acres of Diamonds",
+    "lecture, published 1890"
+   ]
+  ],
+  "aliases": [
+   "Russell Conwell",
+   "Conwell"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "kleing",
+  "name": "Gary Klein",
+  "years": "b. 1944",
+  "place": "USA",
+  "group": "Modern thinkers",
+  "role": "Research psychologist",
+  "bio": "Klein studies how experts make decisions under pressure, such as firefighters and military commanders, and introduced the 'pre-mortem' technique for spotting risks before a project begins.",
+  "achievements": [
+   "Pioneer of naturalistic decision-making",
+   "Introduced the pre-mortem"
+  ],
+  "works": [
+   [
+    "Sources of Power",
+    "1998"
+   ]
+  ],
+  "aliases": [
+   "Gary Klein"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "masiyiwa",
+  "name": "Strive Masiyiwa",
+  "years": "b. 1961",
+  "place": "Zimbabwe and London",
+  "group": "African voices",
+  "role": "Entrepreneur and philanthropist",
+  "bio": "Masiyiwa fought a five-year legal battle against a state monopoly to win a mobile licence in Zimbabwe, launching Econet Wireless in 1998. He is known for mentoring young African entrepreneurs.",
+  "achievements": [
+   "Founded Econet Wireless",
+   "Major supporter of education and youth enterprise in Africa"
+  ],
+  "works": [
+   [
+    "Writings for young African entrepreneurs",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Strive Masiyiwa",
+   "Masiyiwa"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "moibrahim",
+  "name": "Mo Ibrahim",
+  "years": "b. 1946",
+  "place": "Sudan and London",
+  "group": "African voices",
+  "role": "Engineer, entrepreneur and philanthropist",
+  "bio": "A Sudanese-British engineer, Ibrahim founded the mobile operator Celtel in 1998, building networks across many African countries without paying bribes, and sold it in 2005. His foundation promotes good governance in Africa.",
+  "achievements": [
+   "Founded Celtel",
+   "Established the Mo Ibrahim Foundation in 2006"
+  ],
+  "works": [
+   [
+    "Ibrahim Index of African Governance",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Mo Ibrahim"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "jackma",
+  "name": "Jack Ma",
+  "years": "b. 1964",
+  "place": "Hangzhou, China",
+  "group": "Asian & Arab voices",
+  "role": "Entrepreneur, co-founder of Alibaba",
+  "bio": "A former English teacher who faced many rejections, Ma founded Alibaba with seventeen others in his Hangzhou apartment in 1999 to connect small Chinese manufacturers with buyers worldwide.",
+  "achievements": [
+   "Co-founded Alibaba Group"
+  ],
+  "works": [
+   [
+    "Speeches and interviews",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Jack Ma"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "matsushita",
+  "name": "Konosuke Matsushita",
+  "years": "1894–1989",
+  "place": "Osaka, Japan",
+  "group": "Asian & Arab voices",
+  "role": "Industrialist, founder of Panasonic",
+  "bio": "Matsushita began in 1918 by making an improved electric plug at home with his wife and brother-in-law. The business became Panasonic, and he became one of Japan's most respected management thinkers.",
+  "achievements": [
+   "Founded Matsushita Electric, later Panasonic",
+   "Set out the 'tap water philosophy' in 1932"
+  ],
+  "works": [
+   [
+    "Not for Bread Alone",
+    "1984"
+   ]
+  ],
+  "aliases": [
+   "Konosuke Matsushita",
+   "Matsushita"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "ibnbattuta",
+  "name": "Ibn Battuta",
+  "ar": "ابن بطوطة",
+  "years": "1304–c. 1369",
+  "place": "Tangier, Morocco",
+  "group": "Classical scholars",
+  "role": "Traveller and judge",
+  "bio": "Ibn Battuta left Tangier at twenty-one for Hajj and travelled for decades across Africa, Arabia, Asia and China, serving as a judge in Delhi and the Maldives. His travels were recorded by Ibn Juzayy.",
+  "achievements": [
+   "One of the most travelled people of the pre-modern world"
+  ],
+  "works": [
+   [
+    "Al-Rihla (The Travels)",
+    "1355"
+   ]
+  ],
+  "aliases": [
+   "Ibn Battuta"
+  ]
+ },
+ {
+  "id": "suhayb",
+  "name": "Suhayb al-Rumi",
+  "ar": "صهيب الرومي",
+  "years": "d. 659 CE",
+  "place": "Makkah and Madinah",
+  "group": "Companions & early generations",
+  "role": "Companion of the Prophet",
+  "bio": "Raised among the Byzantines after being captured as a child, Suhayb became a successful trader in Makkah. He gave up his wealth to emigrate to Madinah, and the Prophet said to him: the trade has profited.",
+  "achievements": [
+   "Early Muslim and emigrant"
+  ],
+  "works": [],
+  "aliases": [
+   "Suhayb al-Rumi",
+   "Suhayb"
+  ]
+ },
+ {
+  "id": "abuayyub",
+  "name": "Abu Ayyub al-Ansari",
+  "ar": "أبو أيوب الأنصاري",
+  "years": "d. c. 672 CE",
+  "place": "Madinah",
+  "group": "Companions & early generations",
+  "role": "Companion of the Prophet",
+  "bio": "The Prophet stayed in Abu Ayyub's house on arriving in Madinah. He joined expeditions until old age and died near Constantinople, explaining that holding back from striving is the 'destruction' the Qur'an warns against.",
+  "achievements": [
+   "Host of the Prophet in Madinah"
+  ],
+  "works": [],
+  "aliases": [
+   "Abu Ayyub al-Ansari",
+   "Abu Ayyub"
+  ]
+ },
+ {
+  "id": "malik_imam",
+  "name": "Imam Malik",
+  "ar": "مالك بن أنس",
+  "years": "711–795",
+  "place": "Madinah",
+  "group": "Classical scholars",
+  "role": "Jurist and hadith scholar",
+  "bio": "Malik ibn Anas, founder of the Maliki school of law, taught in Madinah for decades. He declined the caliph's offer to impose his book al-Muwatta' on the whole empire.",
+  "achievements": [
+   "Founder of the Maliki school"
+  ],
+  "works": [
+   [
+    "Al-Muwatta'",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Imam Malik",
+   "Malik ibn Anas"
+  ]
+ },
+ {
+  "id": "musab",
+  "name": "Mus'ab ibn 'Umayr",
+  "ar": "مصعب بن عمير",
+  "years": "d. 625 CE",
+  "place": "Makkah and Madinah",
+  "group": "Companions & early generations",
+  "role": "Companion and first teacher sent to Madinah",
+  "bio": "A young man from a wealthy Makkan family, Mus'ab gave up comfort for Islam. The Prophet sent him to teach in Madinah, where his gentle invitation opened many hearts. He was martyred at Uhud.",
+  "achievements": [
+   "Prepared Madinah for the Hijrah"
+  ],
+  "works": [],
+  "aliases": [
+   "Mus'ab ibn 'Umayr",
+   "Mus'ab"
+  ]
+ },
+ {
+  "id": "ummsalamah",
+  "name": "Umm Salamah",
+  "ar": "أم سلمة",
+  "years": "d. c. 680 CE",
+  "place": "Makkah and Madinah",
+  "group": "Companions & early generations",
+  "role": "Mother of the Believers",
+  "bio": "Hind bint Abi Umayyah, a wife of the Prophet, was known for her intelligence and counsel. Her advice at Hudaybiyah, to act rather than speak, resolved a moment of crisis.",
+  "achievements": [
+   "Narrated many hadith",
+   "Gave decisive counsel at Hudaybiyah"
+  ],
+  "works": [],
+  "aliases": [
+   "Umm Salamah"
+  ]
+ },
+ {
+  "id": "semmelweis_p",
+  "name": "Ignaz Semmelweis",
+  "years": "1818–1865",
+  "place": "Vienna and Budapest",
+  "group": "Modern thinkers",
+  "role": "Physician",
+  "bio": "A Hungarian doctor who showed in 1847 that handwashing with a chlorine solution sharply reduced deaths from childbed fever. His idea was widely rejected in his lifetime.",
+  "achievements": [
+   "Pioneer of antiseptic practice"
+  ],
+  "works": [
+   [
+    "The Etiology, Concept and Prophylaxis of Childbed Fever",
+    "1861"
+   ]
+  ],
+  "aliases": [
+   "Ignaz Semmelweis",
+   "Semmelweis"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "mendel",
+  "name": "Gregor Mendel",
+  "years": "1822–1884",
+  "place": "Brno, Moravia",
+  "group": "Modern thinkers",
+  "role": "Scientist and monk",
+  "bio": "Through years of experiments with pea plants, Mendel discovered the basic laws of heredity. His 1866 paper was ignored until it was rediscovered in 1900.",
+  "achievements": [
+   "Father of modern genetics"
+  ],
+  "works": [
+   [
+    "Experiments on Plant Hybridization",
+    "1866"
+   ]
+  ],
+  "aliases": [
+   "Gregor Mendel",
+   "Mendel"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "planck",
+  "name": "Max Planck",
+  "years": "1858–1947",
+  "place": "Berlin, Germany",
+  "group": "Modern thinkers",
+  "role": "Physicist",
+  "bio": "Planck founded quantum theory and received the Nobel Prize in Physics in 1918. He observed that new scientific ideas often win as a new generation grows familiar with them.",
+  "achievements": [
+   "Founder of quantum theory",
+   "Nobel Prize in Physics, 1918"
+  ],
+  "works": [
+   [
+    "Scientific Autobiography",
+    "1948"
+   ]
+  ],
+  "aliases": [
+   "Max Planck",
+   "Planck"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "erogers",
+  "name": "Everett Rogers",
+  "years": "1931–2004",
+  "place": "USA",
+  "group": "Modern thinkers",
+  "role": "Sociologist",
+  "bio": "Rogers studied how new ideas and technologies spread through societies, describing innovators, early adopters, majorities and laggards.",
+  "achievements": [
+   "Developed diffusion of innovations theory"
+  ],
+  "works": [
+   [
+    "Diffusion of Innovations",
+    "1962"
+   ]
+  ],
+  "aliases": [
+   "Everett Rogers"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "heaths",
+  "name": "Chip and Dan Heath",
+  "years": "Contemporary",
+  "place": "USA",
+  "group": "Modern thinkers",
+  "role": "Authors on communication and change",
+  "bio": "The Heath brothers write about why some ideas stick and others fail, popularising concepts such as the curse of knowledge.",
+  "achievements": [
+   "Bestselling books on ideas and change"
+  ],
+  "works": [
+   [
+    "Made to Stick",
+    "2007"
+   ],
+   [
+    "Switch",
+    "2010"
+   ]
+  ],
+  "aliases": [
+   "Chip and Dan Heath",
+   "Heath brothers",
+   "Chip Heath",
+   "Dan Heath"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "maathai",
+  "name": "Wangari Maathai",
+  "years": "1940–2011",
+  "place": "Nyeri, Kenya",
+  "group": "African voices",
+  "role": "Environmentalist and activist",
+  "bio": "Maathai founded the Green Belt Movement in 1977, which planted tens of millions of trees. Despite ridicule and arrest, she persisted, and in 2004 became the first African woman to receive the Nobel Peace Prize.",
+  "achievements": [
+   "Founded the Green Belt Movement",
+   "Nobel Peace Prize, 2004"
+  ],
+  "works": [
+   [
+    "Unbowed",
+    "2006"
+   ]
+  ],
+  "aliases": [
+   "Wangari Maathai",
+   "Maathai"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "pascal",
+  "name": "Blaise Pascal",
+  "years": "1623–1662",
+  "place": "Paris, France",
+  "group": "Modern thinkers",
+  "role": "Mathematician, physicist and thinker",
+  "bio": "Pascal made major contributions to mathematics and physics and built an early calculating machine. His Pensées, published after his death, explore faith and the human condition.",
+  "achievements": [
+   "Pioneer of probability theory"
+  ],
+  "works": [
+   [
+    "Pensées",
+    "1670"
+   ]
+  ],
+  "aliases": [
+   "Blaise Pascal",
+   "Pascal"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "kierkegaard",
+  "name": "Søren Kierkegaard",
+  "years": "1813–1855",
+  "place": "Copenhagen, Denmark",
+  "group": "Modern thinkers",
+  "role": "Philosopher",
+  "bio": "A Danish philosopher and religious writer, Kierkegaard criticised the noise and shallowness of his age and wrote about faith, anxiety and the individual.",
+  "achievements": [
+   "Major influence on modern philosophy"
+  ],
+  "works": [
+   [
+    "For Self-Examination",
+    "1851"
+   ]
+  ],
+  "aliases": [
+   "Søren Kierkegaard",
+   "Kierkegaard"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "susancain",
+  "name": "Susan Cain",
+  "years": "b. 1968",
+  "place": "USA",
+  "group": "Modern thinkers",
+  "role": "Writer",
+  "bio": "A former lawyer, Cain wrote Quiet, which challenged the belief that the loudest voices have the best ideas and argued for the strengths of quiet, reflective people.",
+  "achievements": [
+   "Bestselling author on introversion"
+  ],
+  "works": [
+   [
+    "Quiet",
+    "2012"
+   ]
+  ],
+  "aliases": [
+   "Susan Cain"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "ibnabidunya",
+  "name": "Ibn Abi al-Dunya",
+  "ar": "ابن أبي الدنيا",
+  "years": "823–894",
+  "place": "Baghdad",
+  "group": "Classical scholars",
+  "role": "Scholar and teacher of princes",
+  "bio": "A Baghdad scholar who tutored 'Abbasid princes, Ibn Abi al-Dunya wrote many short books on character and spirituality, including one devoted to silence.",
+  "achievements": [
+   "Prolific author on ethics and character"
+  ],
+  "works": [
+   [
+    "Al-Samt wa Adab al-Lisan (Silence and the Etiquette of the Tongue)",
+    ""
+   ]
+  ],
+  "aliases": [
+   "Ibn Abi al-Dunya"
+  ]
+ },
+ {
+  "id": "daqqaq",
+  "name": "Abu 'Ali al-Daqqaq",
+  "ar": "أبو علي الدقاق",
+  "years": "d. 1015",
+  "place": "Nishapur",
+  "group": "Classical scholars",
+  "role": "Scholar and spiritual teacher",
+  "bio": "A teacher in Nishapur and the father-in-law of al-Qushayri, who recorded his sayings, including his warning that whoever is silent about the truth is a mute devil.",
+  "achievements": [
+   "Teacher of al-Qushayri"
+  ],
+  "works": [],
+  "aliases": [
+   "Abu 'Ali al-Daqqaq",
+   "al-Daqqaq"
+  ]
+ },
+ {
+  "id": "gandhi",
+  "name": "Mahatma Gandhi",
+  "years": "1869–1948",
+  "place": "India",
+  "group": "Asian & Arab voices",
+  "role": "Leader of the Indian independence movement",
+  "bio": "Gandhi led India's non-violent struggle for independence. For many years he kept a weekly day of silence, communicating only in writing.",
+  "achievements": [
+   "Led non-violent resistance to colonial rule"
+  ],
+  "works": [
+   [
+    "An Autobiography: The Story of My Experiments with Truth",
+    "1927"
+   ]
+  ],
+  "aliases": [
+   "Mahatma Gandhi",
+   "Gandhi"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "thichnhathanh",
+  "name": "Thich Nhat Hanh",
+  "years": "1926–2022",
+  "place": "Vietnam and France",
+  "group": "Asian & Arab voices",
+  "role": "Teacher and writer",
+  "bio": "A Vietnamese teacher and peace activist who lived in exile in France, he wrote many books on mindfulness, including one on the power of silence.",
+  "achievements": [
+   "Author of over a hundred books"
+  ],
+  "works": [
+   [
+    "Silence",
+    "2015"
+   ]
+  ],
+  "aliases": [
+   "Thich Nhat Hanh"
+  ],
+  "ar": ""
+ },
+ {
+  "id": "ibnmasud",
+  "name": "'Abdullah ibn Mas'ud",
+  "ar": "عبد الله بن مسعود",
+  "years": "d. c. 653 CE",
+  "place": "Makkah, Madinah and Kufa",
+  "group": "Companions & early generations",
+  "role": "Companion and Qur'an scholar",
+  "bio": "One of the earliest Muslims and among the most learned Companions in the Qur'an, Ibn Mas'ud later taught in Kufa, shaping the scholarship of Iraq.",
+  "achievements": [
+   "Among the foremost reciters of the Qur'an"
+  ],
+  "works": [],
+  "aliases": [
+   "'Abdullah ibn Mas'ud",
+   "Ibn Mas'ud"
+  ]
  }
 ]

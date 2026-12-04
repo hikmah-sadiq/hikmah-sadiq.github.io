@@ -24,7 +24,10 @@ const TOPICS = {
   "Progress Over Perfection":{c1:"#9A3412", c2:"#FCD34D", ink:"#2B0D04", scene:"trail", tod:["dawn","dusk"], motifs:["seedling","road","target","loop"]},
   "Joy Within Limits":       {c1:"#1D4ED8", c2:"#FDBA74", ink:"#0A1A4A", scene:"meadow", tod:["dawn","dusk"], motifs:["sun","drum","scales","heart"]},
   "Enterprise & Value":      {c1:"#0B5E48", c2:"#FBBF24", ink:"#022019", scene:"city", tod:["dusk","night"], motifs:["coins","compass","bridge","seedling"]},
-  "Give & Take":             {c1:"#6A1FB0", c2:"#FDE68A", ink:"#1F0638", scene:"river", tod:["dusk","dawn"], motifs:["heart","loop","bridge","scales"]}
+  "Give & Take":             {c1:"#6A1FB0", c2:"#FDE68A", ink:"#1F0638", scene:"river", tod:["dusk","dawn"], motifs:["heart","loop","bridge","scales"]},
+  "Risk & Opportunity":      {c1:"#0E5C8A", c2:"#F7B955", ink:"#041C2C", scene:"coast", tod:["dawn","dusk"], motifs:["compass","key","target","road"]},
+  "When Ideas Go Unheard":   {c1:"#7A2E5A", c2:"#F4C27A", ink:"#240A1B", scene:"valley", tod:["dusk","night"], motifs:["bulb","seedling","chat","heart"]},
+  "The Power of Silence":    {c1:"#24416B", c2:"#D9C8A0", ink:"#0A1424", scene:"lake", tod:["night","night","dawn"], motifs:["crescent","eye","lantern","mountain"]}
 };
 const W = "#FFFFFF";
 const MOTIFS = {
