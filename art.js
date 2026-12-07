@@ -106,7 +106,7 @@ const LM={
 function khatam(uid,col,sz){const h=sz/2,q=sz*.29;const star=`M${h} ${h-q*1.25} L${h+q*.42} ${h-q*.42} L${h+q*1.25} ${h} L${h+q*.42} ${h+q*.42} L${h} ${h+q*1.25} L${h-q*.42} ${h+q*.42} L${h-q*1.25} ${h} L${h-q*.42} ${h-q*.42}Z`;
   return `<pattern id="k${uid}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse"><path d="${star}" fill="none" stroke="${col}" stroke-width=".8"/><rect x="${f1(h-q*.75)}" y="${f1(h-q*.75)}" width="${f1(q*1.5)}" height="${f1(q*1.5)}" transform="rotate(45 ${h} ${h})" fill="none" stroke="${col}" stroke-width=".6"/><path d="M0 0L${f1(q*.5)} 0M0 0L0 ${f1(q*.5)}M${sz} ${sz}L${f1(sz-q*.5)} ${sz}M${sz} ${sz}L${sz} ${f1(sz-q*.5)}M${sz} 0L${f1(sz-q*.5)} 0M0 ${sz}L0 ${f1(sz-q*.5)}" stroke="${col}" stroke-width=".6"/></pattern>`}
 /* cover(seed, cat, opts) -> SVG string. opts.motif adds a gold medallion, opts.ratio "wide"|"square"|"tall" */
-function cover(seed, cat, opts={}){
+function coverSVG(seed, cat, opts={}){
   const T=topicOf(cat), r=rng(hashStr(seed+"|"+cat)), ratio=opts.ratio||"wide";
   const W=ratio==="wide"?400:300, H=ratio==="tall"?400:300;
   const uid="a"+(++ART_N)+"_"+(hashStr(seed+cat+ratio)%1e6);
@@ -120,7 +120,7 @@ function cover(seed, cat, opts={}){
   let defs=`<linearGradient id="sky${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.top}"/><stop offset="${(hy/H*.55).toFixed(2)}" stop-color="${pal.mid}"/><stop offset="${(hy/H).toFixed(2)}" stop-color="${pal.hor}"/><stop offset="1" stop-color="${pal.hor}"/></linearGradient>`
    +`<linearGradient id="${G}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${GOLD[0]}"/><stop offset=".35" stop-color="${GOLD[1]}"/><stop offset=".65" stop-color="${GOLD[2]}"/><stop offset="1" stop-color="${GOLD[3]}"/></linearGradient>`
    +`<radialGradient id="vg${uid}" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>`
-   +`<pattern id="gr${uid}" width="160" height="160" patternUnits="userSpaceOnUse"><image href="img/grain.png" width="160" height="160"/></pattern>`;
+   ;
   let body=`<rect width="${W}" height="${H}" fill="url(#sky${uid})"/>`;
   /* light source */
   const lx=W*(.22+r()*.56), ly=tod==="night"?H*(.12+r()*.18):hy-H*(.06+r()*.2);
@@ -212,9 +212,14 @@ function cover(seed, cat, opts={}){
     body+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ms*.72)}" fill="${deep}" opacity=".55"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ms*.72)}" fill="none" stroke="url(#${G})" stroke-width="2"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ms*.64)}" fill="none" stroke="url(#${G})" stroke-width=".7" opacity=".8"/>`
       +`<g transform="translate(${f1(cx-ms*.42)} ${f1(cy-ms*.42)}) scale(${(ms*.84/100).toFixed(3)})">${MOTIFS[opts.motif].replace(/#FFFFFF/g,`url(#${G})`)}</g>`}
   if(opts.fit==="top"){defs+=`<linearGradient id="bf${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${deep}" stop-opacity="0"/><stop offset="1" stop-color="${deep}"/></linearGradient>`;body+=`<rect y="${f1(H*.78)}" width="${W}" height="${f1(H*.22+1)}" fill="url(#bf${uid})"/>`}
-  body+=`<rect width="${W}" height="${H}" fill="url(#vg${uid})"/><rect width="${W}" height="${H}" fill="url(#gr${uid})" opacity=".09" style="mix-blend-mode:overlay"/>`;
+  body+=`<rect width="${W}" height="${H}" fill="url(#vg${uid})"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="${opts.fit==="top"?"xMidYMin meet":"xMidYMid slice"}" role="img" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
 }
+/* Covers are drawn once into an image and cached: the page then scrolls simple pictures
+   instead of thousands of live vector shapes, which phone graphics chips handle far better. */
+const _CV=new Map();
+function coverURL(seed,cat,opts={}){const k=seed+"|"+cat+"|"+(opts.ratio||"")+"|"+(opts.motif||"")+"|"+(opts.small?1:0)+"|"+(opts.tod||"")+"|"+(opts.fit||"");let u=_CV.get(k);if(!u){u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(coverSVG(seed,cat,opts));_CV.set(k,u)}return u}
+function cover(seed,cat,opts={}){return `<img class="cv${opts.fit==="top"?" top":""}" alt="" decoding="async" draggable="false" src="${coverURL(seed,cat,opts)}">`}
 function topicIcon(cat,size=28){const T=topicOf(cat);return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${(MOTIFS[T.motifs[0]]||"").replace(/#FFFFFF/g,"currentColor")}</svg>`}
 
 function coverDeep(cat){const T=topicOf(cat);return mix(T.ink,"#05040A",.45)}
