@@ -1,6 +1,6 @@
 /* Hikmah 2.0 */
 "use strict";
-const VERSION="3.9.1";
+const VERSION="3.10.0";
 const SITE="https://hikmah-sadiq.github.io/";
 const ASK_URL="https://claude.ai/artifact/HnMjVLK1wRDvbunz2gB6Qs#ask";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -57,7 +57,7 @@ $$(".ti").forEach(e=>e.innerHTML=icon(e.dataset.i,20));
 
 /* ---------- data ---------- */
 let PK=[],TM={},byId={},CARDS={},ALLIDEAS=[];
-const CAT_ORDER=["Tafsir","Islamic Classics","Character","Heart","Family","Guarding the Tongue","Dreams & Deeds","Progress Over Perfection","Joy Within Limits","Enterprise & Value","Give & Take","Risk & Opportunity","When Ideas Go Unheard","The Power of Silence","Work & Leadership","Leading People","Thinking & Decisions","Strategy & Execution","Influence & Negotiation","The Good Life","Habits & Productivity","Mind & Meaning","Money & Wealth","Communication & People","African Wisdom","Asia & the Arab World"];
+const CAT_ORDER=["Tafsir","Islamic Classics","Character","Heart","Family","Guarding the Tongue","Dreams & Deeds","Progress Over Perfection","Joy Within Limits","Enterprise & Value","Give & Take","Risk & Opportunity","When Ideas Go Unheard","The Power of Silence","Mastering Your Phone","Influence & Manipulation","Breakthrough Stories","Power & Governance","Work & Leadership","Leading People","Thinking & Decisions","Strategy & Execution","Influence & Negotiation","The Good Life","Habits & Productivity","Mind & Meaning","Money & Wealth","Communication & People","African Wisdom","Asia & the Arab World"];
 const LABEL={opening:"Opening",verses:"From the Qur'an",verse:"Understanding the verses",hadith:"From the Sunnah",scholars:"The classical scholars",modern:"Modern thought",nigerian:"Nigerian wisdom",idea:"The big idea",mechanics:"Going deeper",practice:"In the real world",faith:"In the light of the Qur'an",practices:"Practices",closing:"Closing",intro:"Introduction"};
 function splitHead(text){
   const t=String(text).trim(); const m=t.match(/^(.{20,130}?[.!?])\s+(.+)$/s);
@@ -65,6 +65,7 @@ function splitHead(text){
   return [null,t];
 }
 function byline(p){return p.kind==="book"?p.author:p.sub}
+const STORY_CATS=["Influence & Manipulation","Breakthrough Stories","Power & Governance"];
 function buildCards(p){
   const C=[], add=(o)=>{o.pid=p.id;o.i=C.length;o.key=p.id+":"+C.length;C.push(o)};
   add({type:"intro",eb:p.cat,h:p.title,by:byline(p),body:p.tag,mark:"intro"});
@@ -74,6 +75,12 @@ function buildCards(p){
     p.ideas.forEach(([t,b],i)=>add({type:"idea",eb:`Idea ${i+1}`,h:t,body:b,deep:(p.deep||[])[i],mark:"idea"+i,prov:t.startsWith("«")}));
     verseCard("verses","From the Qur'an");
     sec("faith",p.faith,"In the light of the Qur'an");
+    p.hadith.forEach(h=>add({type:"hadith",eb:"From the Sunnah",h:"“"+h[0]+"”",cite:h[1],mark:"hadith"}));
+  } else if(p.kind==="story"){
+    p.beats.forEach(([t,b],i)=>add({type:"idea",eb:`Part ${i+1} · The story`,h:t,body:b,mark:"beat"+i}));
+    p.lessons.forEach(([t,b],i)=>add({type:"idea",eb:"Idea to keep",h:t,body:b,mark:"lesson"+i,keep:true}));
+    verseCard("verses","Through the lens of faith");
+    sec("faith",p.faith,"What the verses teach");
     p.hadith.forEach(h=>add({type:"hadith",eb:"From the Sunnah",h:"“"+h[0]+"”",cite:h[1],mark:"hadith"}));
   } else if(p.kind==="thinker"){
     sec("opening",p.opening,"Why it matters");
@@ -103,7 +110,7 @@ function buildPeople(list){PEOPLE=list;PBY={};PMATCH=[];
   for(const x of list){PBY[x.id]=x;for(const a of x.aliases||[x.name]){if(SKIP_ALIAS.has(a))continue;
     const re=new RegExp("(^|[^A-Za-z'’])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z])");PMATCH.push([x.id,a,re])}}}
 function peopleIn(text){const t=String(text||""),out=new Set();for(const [id,a,re] of PMATCH){const m=t.match(re);if(m){const i=m.index+m[1].length;if(a.startsWith("'")&&/Ibn\s$/.test(t.slice(Math.max(0,i-4),i)))continue;out.add(id)}}return [...out]}
-function pkgText(p){return [p.title,p.sub,p.author,p.source,p.tag,p.opening,p.verse,p.scholars,p.modern,p.idea,p.mechanics,p.practice,p.faith,p.nigerian,p.closing,(p.ideas||[]).flat().join(" "),(p.deep||[]).join(" ")].filter(Boolean).join(" \n ")}
+function pkgText(p){return [(p.beats||[]).flat().join(" "),(p.lessons||[]).flat().join(" "),p.title,p.sub,p.author,p.source,p.tag,p.opening,p.verse,p.scholars,p.modern,p.idea,p.mechanics,p.practice,p.faith,p.nigerian,p.closing,(p.ideas||[]).flat().join(" "),(p.deep||[]).join(" ")].filter(Boolean).join(" \n ")}
 const pkgPeople=p=>p._people||(p._people=peopleIn(pkgText(p)));
 const cardText=c=>[c.h,c.body,c.deep].filter(Boolean).join(" ");
 function worksIn(text){const out=[];for(const x of PEOPLE){for(const [w] of x.works||[]){const core=w.split(" (")[0].replace(/^'|'$/g,"");if(core.length<6||/^(Sayings|Reports|Accounts|Her narrations|Interpretations|Public service|Collected|Tafsir Mujahid)/.test(core))continue;const v=[core];if(/^Al-/.test(core))v.push("al-"+core.slice(3));if(/^Ihya/.test(core))v.push("the Ihya");if(/^Al-Jami' al-Sahih \(Sahih/.test(w))continue;if(v.some(t=>text.includes(t)))out.push([x.id,w])}}return out}
@@ -260,6 +267,7 @@ function covHTML(p){
   const d=store.get("done",{}), pos=store.get("pos",{})[p.id], n=CARDS[p.id].length, pr=pos?Math.min(1,(pos+1)/n):0;
   return `<button class="cov" data-p="${p.id}"><div class="art">${coverEl(p)}${p.new?'<span class="newtag">NEW</span>':""}${OFF.has(p.id)?'<span class="offtag">● Offline</span>':""}${pr>0.05&&!d[p.id]?`<span class="prog"><i style="width:${pr*100}%"></i></span>`:""}</div><b>${esc(p.title)}</b><small>${esc(byline(p))}</small></button>`;
 }
+function storyHTML(p){return `<button class="storyc" data-p="${p.id}"><div class="art">${cover(p.id,p.cat,{ratio:"wide"})}<span class="badge">Story · ${esc(p.cat.replace(" Stories","").replace("Influence & Manipulation","Influence"))}</span></div><div class="txt"><h4>${esc(p.title)}</h4><p>${esc(p.tag)}</p><small>${esc(p.sub)}</small></div></button>`}
 function icardHTML(c){const p=byId[c.pid];return `<button class="icard" data-k="${c.key}"><div class="bg">${cover(c.key,p.cat,{ratio:"tall",small:true})}</div><small>${esc(p.cat)}</small><h4>${prov(plainProv(c.h))}</h4><span>${esc(p.title)}</span></button>`}
 function bindCommon(root){
   root.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{location.hash="p-"+b.dataset.p});
@@ -274,6 +282,7 @@ function renderHome(){
   const hello=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const pct=Math.min(1,n/g), C=2*Math.PI*32;
   if(!store.get("_gk1")){const i5=store.get("interests",[]);if(i5.length&&!i5.includes("Give & Take"))store.set("interests",[...i5,"Give & Take"]);store.set("_gk1",1)}
+  if(!store.get("_ps1")){const i7=store.get("interests",[]);if(i7.length)store.set("interests",[...new Set([...i7,"Mastering Your Phone","Influence & Manipulation","Breakthrough Stories","Power & Governance"])]);store.set("_ps1",1)}
   if(!store.get("_rq1")){const i6=store.get("interests",[]);if(i6.length)store.set("interests",[...new Set([...i6,"Risk & Opportunity","When Ideas Go Unheard","The Power of Silence"])]);store.set("_rq1",1)}
   if(!store.get("_ev1")){const i4=store.get("interests",[]);if(i4.length&&!i4.includes("Enterprise & Value"))store.set("interests",[...i4,"Enterprise & Value"]);store.set("_ev1",1)}
   if(!store.get("_jl1")){const i3=store.get("interests",[]);if(i3.length&&!i3.includes("Joy Within Limits"))store.set("interests",[...i3,"Joy Within Limits"]);store.set("_jl1",1)}
@@ -289,8 +298,9 @@ function renderHome(){
   if(forYou.length<8)forYou=forYou.concat(seeded(rest.filter(c=>!mine(c)),"fx"+t,8-forYou.length));
   const books=freshFirst(seeded(PK.filter(p=>p.kind==="book"),"bk"+t,999));
   const thinkers=freshFirst(seeded(PK.filter(p=>p.kind==="thinker"),"th"+t,999));
+  const stories=freshFirst(seeded(PK.filter(p=>p.kind==="story"),"sy"+t,999));
   const islamic=freshFirst(PK.filter(p=>p.cat==="Tafsir"||p.cat==="Islamic Classics"));
-  const fresh=freshFirst(["azamta","birdsgo","liondens","acres","bothfeet","takestep","balagh","nofollow","obscurity","semmelweis","hummingbird","holdlightly","sawmsilence","longsilence","samthikmah","quietroom","silencegold","strategicsilence","ihsanreturn","wasil","rulereturn","titfortat","righthand","givewell","bounty","market","kasb","neverlate","youngtraders","sharedvalue","buildown","slips","doneperfect","seveneight","laughter","noexpect","sixwords","clearspeak","rejoice","anhour","alchemy","pleasuretrap","nottoomuch","guardrails"].map(id=>byId[id]).filter(Boolean));
+  const fresh=freshFirst(["laghw","khamisah","timesword","slotmachine","deepworkph","dopaminenation","inchoftime","intentpickup","phonereset","azamta","birdsgo","liondens","acres","bothfeet","takestep","balagh","nofollow","obscurity","semmelweis","hummingbird","holdlightly","sawmsilence","longsilence","samthikmah","quietroom","silencegold","strategicsilence","ihsanreturn","wasil","rulereturn","titfortat","righthand","givewell","bounty","market","kasb","neverlate","youngtraders","sharedvalue","buildown","slips","doneperfect","seveneight","laughter","noexpect","sixwords","clearspeak","rejoice","anhour","alchemy","pleasuretrap","nottoomuch","guardrails"].map(id=>byId[id]).filter(Boolean));
   const pos=store.get("pos",{}), lastR=store.get("lastRead",null), lp=lastR&&byId[lastR];
   const cont=lp&&pos[lastR]!=null&&pos[lastR]<CARDS[lastR].length-1?`<button class="cont" id="cont-read"><div class="art">${cover(lp.id,lp.cat,{ratio:"square",small:true})}</div><div style="flex:1;min-width:0"><small>Continue reading</small><b>${esc(lp.title)}</b><div class="bar"><i style="width:${((pos[lastR]+1)/CARDS[lastR].length*100).toFixed(0)}%"></i></div></div><span class="play-o">${icon("book",20)}</span></button>`:"";
   const cats=CAT_ORDER.filter(c=>PK.some(p=>p.cat===c));
@@ -305,8 +315,10 @@ function renderHome(){
    ${iotd?`<button class="iotd" data-k="${iotd.key}"><div class="art">${cover("iotd"+t,byId[iotd.pid].cat,{ratio:"wide"})}<span class="badge">Idea of the day</span></div><div class="txt"><h3>${prov(plainProv(iotd.h))}</h3><p>${esc(plainProv(iotd.body))}</p><div class="from"><span class="dot" style="background:${topicOf(byId[iotd.pid].cat).c1}"></span>${esc(byId[iotd.pid].title)}</div></div></button>`:""}
    <div class="h-sec"><h2>For you today</h2><a href="#you" id="edit-int">Your topics</a></div>
    <div class="rail">${forYou.map(icardHTML).join("")}</div>
-   ${fresh.length?`<div class="h-sec"><h2>Just added</h2><button data-cat="Risk & Opportunity">See all</button></div>
+   ${fresh.length?`<div class="h-sec"><h2>Just added</h2><button data-cat="Mastering Your Phone">See all</button></div>
    <div class="rail">${fresh.map(covHTML).join("")}</div>`:""}
+   ${stories.length?`<div class="h-sec"><h2>Stories</h2><button data-cat="Stories">See all</button></div>
+   <div class="rail srail">${stories.slice(0,10).map(storyHTML).join("")}</div>`:""}
    <div class="h-sec"><h2>New: book summaries</h2><button data-cat="Books">See all</button></div>
    <div class="rail">${books.slice(0,10).map(covHTML).join("")}</div>
    <div class="h-sec"><h2>Topics</h2></div>
@@ -325,11 +337,11 @@ function renderHome(){
 /* ---------- EXPLORE ---------- */
 let exploreCat="All", exploreQ="", exploreTab="pk";
 function renderExplore(){
-  const cats=["All","Books","Thinkers",...CAT_ORDER.filter(c=>PK.some(p=>p.cat===c))];
+  const cats=["All","Stories","Books","Thinkers",...CAT_ORDER.filter(c=>PK.some(p=>p.cat===c))];
   $("#explore").innerHTML=`<div class="topbar"><h1 style="font-size:28px;font-weight:800">Explore</h1></div>
    <label class="search">${icon("search",20)}<input id="q" type="search" placeholder="Search ideas, books, scholars…" value="${esc(exploreQ)}" autocomplete="off"></label>
    <div class="seg2" id="xtab"><button data-t="pk" aria-pressed="${exploreTab==="pk"}">Packages & ideas</button><button data-t="pp" aria-pressed="${exploreTab==="pp"}">Scholars & thinkers</button></div>
-   <div class="chips" id="xchips" ${exploreTab==="pp"?'style="display:none"':""}>${cats.map(c=>`<button class="chip" aria-pressed="${c===exploreCat}" data-c="${esc(c)}">${c==="All"||c==="Books"||c==="Thinkers"?"":`<span class="dot" style="background:${topicOf(c).c1}"></span>`}${esc(c)}</button>`).join("")}</div>
+   <div class="chips" id="xchips" ${exploreTab==="pp"?'style="display:none"':""}>${cats.map(c=>`<button class="chip" aria-pressed="${c===exploreCat}" data-c="${esc(c)}">${c==="All"||c==="Stories"||c==="Books"||c==="Thinkers"?"":`<span class="dot" style="background:${topicOf(c).c1}"></span>`}${esc(c)}</button>`).join("")}</div>
    <div id="xres"></div>`;
   $("#q").oninput=e=>{exploreQ=e.target.value;results()};
   $$("#xtab button").forEach(b=>b.onclick=()=>{exploreTab=b.dataset.t;renderExplore()});
@@ -337,7 +349,7 @@ function renderExplore(){
   results();
   const act=$("#xchips [aria-pressed=true]");act&&act.scrollIntoView({inline:"center",block:"nearest"});
 }
-function inCat(p){return exploreCat==="All"||(exploreCat==="Books"?p.kind==="book":exploreCat==="Thinkers"?p.kind==="thinker":p.cat===exploreCat)}
+function inCat(p){return exploreCat==="All"||(exploreCat==="Stories"?p.kind==="story":exploreCat==="Books"?p.kind==="book":exploreCat==="Thinkers"?p.kind==="thinker":p.cat===exploreCat)}
 function results(){
   const q=exploreQ.trim().toLowerCase(), words=q.split(/\s+/).filter(Boolean);
   if(exploreTab==="pp"){renderPeopleList(words);return}
@@ -385,19 +397,19 @@ function renderPkg(id){
   $("#pkg").innerHTML=`
    <div class="phero">${cover(p.id,p.cat,{ratio:"wide"})}<button class="iconbtn back" id="pk-back" aria-label="Back">${icon("back",20)}</button></div>
    <div class="pbody">
-    <span class="pcat" style="background:${T.c1}">${esc(p.cat)}${p.new?" · NEW":""}</span>
+    <span class="pcat" style="background:${T.c1}">${p.kind==="story"?"Story · ":""}${esc(p.cat)}${p.new?" · NEW":""}</span>
     <h1>${esc(p.title)}</h1><div class="by">${esc(byline(p))}</div>
     <p class="tag">${esc(p.tag)}</p>
     <div class="stats3"><div><b>${ideaCount(p)}</b><small>ideas</small></div><div><b>${readMins(p)}</b><small>min read</small></div><div><b>${d?Math.round(d/60):"–"}</b><small>min listen</small></div></div>
     <div class="cta"><button class="btn color" id="pk-read" style="background:linear-gradient(135deg,${T.c1},${T.c2})">${icon("book",20)} ${pos!=null&&pos>0&&pos<C.length-1?"Continue reading":"Read ideas"}</button>
       <button class="btn primary" id="pk-listen" ${d?"":"disabled"}>${icon("head",20)} ${d?"Listen":"Recording…"}</button></div>
     <div class="small-row"><button id="pk-off" ${d?"":"disabled"}></button><button id="pk-ask">${icon("spark",18)} Ask Claude</button></div>
-    <div class="h-sec"><h2>What you'll learn</h2></div>
+    <div class="h-sec"><h2>${p.kind==="story"?"The story":"What you'll learn"}</h2></div>
     <div class="learn">${C.filter(c=>c.type!=="intro"&&c.type!=="final").map((c,n)=>`<button data-k="${c.key}"><span class="n" style="background:${T.c1}">${n+1}</span><b>${c.type==="verse"?esc(c.eb)+" · "+c.verses.map(v=>v.s+":"+v.v).join(", "):prov(plainProv(c.h))}</b>${READ[c.key]?'<span class="seen">✓</span>':""}</button>`).join("")}</div>
-    <div class="h-sec"><h2>Practices for this week</h2><a class="more" href="#journal">Journal</a></div>
+    <div class="h-sec"><h2>${p.kind==="story"?"Use it this week":"Practices for this week"}</h2><a class="more" href="#journal">Journal</a></div>
     ${practiceHTML(p)}
-    <div class="h-sec"><h2>Reflect</h2></div>
-    <ol class="reflect">${p.reflect.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    ${(p.reflect||[]).length?'<div class="h-sec"><h2>Reflect</h2></div>':""}
+    <ol class="reflect">${(p.reflect||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
     ${pkgPeople(p).length?`<div class="h-sec"><h2>Scholars & thinkers</h2></div><div class="pchips">${personChips(pkgPeople(p))}</div>`:""}
     <details class="refbox"><summary>${icon("book",18)} References <span class="muted">(${pkgRefs(p).length})</span></summary>
       <ol class="refs">${pkgRefs(p).map(r=>`<li>${r.url?`<a href="${r.url}" target="_blank" rel="noopener">${esc(r.t)}</a>`:r.person?`<button class="lnk" data-person="${r.person}">${esc(r.t)}</button>`:esc(r.t)}</li>`).join("")}</ol>
@@ -737,7 +749,7 @@ setInterval(advanceQueue,120);
 function paintQueue(){if(cur)paintPlayerStatic();if(QUEUE){renderChapters();setMeta()}
   const st=$("#stash");if(st){const cq=QUEUE&&QUEUE.items[QUEUE.idx];$$("#stash .it").forEach(el=>{const k=el.querySelector("[data-k]")?.dataset.k,c=k&&cardByKey(k);el.classList.toggle("playing",!!(cq&&c&&cq.sig===c.pid+"|"+c.mark&&QUEUE.id===st.dataset.sid))});const pb=$("#st-play");if(pb){const mine=QUEUE&&QUEUE.id===st.dataset.sid;pb.innerHTML=mine&&!A.paused?icon("pause",18)+"<span>Pause stash</span>":icon("play",18)+"<span>"+(mine?"Resume stash":"Play stash")+"</span>";const lb=$("#st-qlbl");if(lb)lb.textContent=mine?"Playing "+(QUEUE.idx+1)+" of "+QUEUE.items.length:lb.dataset.def}}}
 function currentMark(){const ms=TM[cur]?.marks||[];let m=null;for(const x of ms)if(A.currentTime>=x[1]-.2)m=x[0];return m}
-function markLabel(m){if(!m)return"";if(/^idea\d+$/.test(m)&&byId[cur]?.kind==="book"){const n=+m.slice(4);return "Idea "+(n+1)+": "+plainProv(byId[cur].ideas[n][0])}return LABEL[m]||m}
+function markLabel(m){if(!m)return"";const sp=byId[cur];if(sp?.kind==="story"){if(/^beat\d+$/.test(m))return "Part "+(+m.slice(4)+1)+": "+sp.beats[+m.slice(4)][0];if(/^lesson\d+$/.test(m))return "Idea to keep: "+sp.lessons[+m.slice(6)][0]}if(/^idea\d+$/.test(m)&&byId[cur]?.kind==="book"){const n=+m.slice(4);return "Idea "+(n+1)+": "+plainProv(byId[cur].ideas[n][0])}return LABEL[m]||m}
 function paintPlayerStatic(){if(!cur)return;const p=byId[cur];$("#pl-art").innerHTML=cover(p.id,p.cat,{ratio:"square",small:true});$("#pl-t b").textContent=p.title;$("#np-bg").innerHTML=cover(p.id+"bg",p.cat,{ratio:"tall",fit:innerWidth/innerHeight<.78?"top":null});$("#np-bg").style.background=coverDeep(p.cat);$("#np-art").innerHTML=cover(p.id,p.cat,{ratio:"square"});$("#np-cat").textContent=p.cat;$("#np-title").textContent=p.title;$("#np-title").classList.toggle("q",!!QUEUE);$("#np").classList.toggle("q",!!QUEUE);$("#np-sub").textContent=byline(p);
   const q=QUEUE&&QUEUE.items[QUEUE.idx];if(q&&q.pid===cur){$("#pl-t b").textContent=QUEUE.name+" · "+(QUEUE.idx+1)+"/"+QUEUE.items.length+" · "+q.title;$("#np-cat").textContent="Stash · "+QUEUE.name+" · "+(QUEUE.idx+1)+" of "+QUEUE.items.length;$("#np-title").textContent=q.title;$("#np-sub").textContent=p.title}
   $("#np-prev").setAttribute("aria-label",QUEUE?"Previous idea":"Previous package");$("#np-next").setAttribute("aria-label",QUEUE?"Next idea":"Next package")}

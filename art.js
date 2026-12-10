@@ -27,7 +27,11 @@ const TOPICS = {
   "Give & Take":             {c1:"#6A1FB0", c2:"#FDE68A", ink:"#1F0638", scene:"river", tod:["dusk","dawn"], motifs:["heart","loop","bridge","scales"]},
   "Risk & Opportunity":      {c1:"#0E5C8A", c2:"#F7B955", ink:"#041C2C", scene:"coast", tod:["dawn","dusk"], motifs:["compass","key","target","road"]},
   "When Ideas Go Unheard":   {c1:"#7A2E5A", c2:"#F4C27A", ink:"#240A1B", scene:"valley", tod:["dusk","night"], motifs:["bulb","seedling","chat","heart"]},
-  "The Power of Silence":    {c1:"#24416B", c2:"#D9C8A0", ink:"#0A1424", scene:"lake", tod:["night","night","dawn"], motifs:["crescent","eye","lantern","mountain"]}
+  "The Power of Silence":    {c1:"#24416B", c2:"#D9C8A0", ink:"#0A1424", scene:"lake", tod:["night","night","dawn"], motifs:["crescent","eye","lantern","mountain"]},
+  "Mastering Your Phone":    {c1:"#1E4D6B", c2:"#9AD0C2", ink:"#071A26", scene:"stillsea", tod:["dawn","night"], motifs:["eye","hourglass","target","lantern"]},
+  "Influence & Manipulation":{c1:"#6B1E43", c2:"#E8B04B", ink:"#1F0714", scene:"city", tod:["night","dusk"], motifs:["eye","chat","key","scales"]},
+  "Breakthrough Stories":    {c1:"#0F6B5C", c2:"#FFC857", ink:"#032A23", scene:"summit", tod:["dawn","dawn","dusk"], motifs:["bulb","target","seedling","flag"]},
+  "Power & Governance":      {c1:"#3A2A6B", c2:"#E9C46A", ink:"#120A2A", scene:"oldcity", tod:["dusk","night"], motifs:["scales","key","compass","arch"]}
 };
 const W = "#FFFFFF";
 const MOTIFS = {
